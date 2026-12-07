@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringrise: an AI that calls you every morning</title>
+<meta name="description" content="Ringrise is an open-source voice agent that phones you at your wake time, reads you your day, and turns your plan into calendar blocks.">
+<meta property="og:title" content="Ringrise: an AI that calls you every morning">
+<meta property="og:description" content="An open-source voice agent that phones you at your wake time, reads you your day, and plans it with you.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://avyaktkota.github.io/ringrise/">
+<meta property="og:image" content="https://avyaktkota.github.io/ringrise/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#E3EAF0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='20' r='10' fill='%23F0A92E'/%3E%3Crect x='0' y='22' width='32' height='10' fill='%2314223A'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Young Serif"; src: url("assets/fonts/YoungSerif-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("assets/fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("assets/fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --haze: #E3EAF0;
+  --paper: #F7F9FB;
+  --ink: #14223A;
+  --slate: #536479;
+  --marigold: #F0A92E;
+  --night: #0E1A2C;
+  --line: #C6D2DD;
+  --serif: "Young Serif", Georgia, serif;
+  --sans: "Atkinson", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--haze); color: var(--ink); font: 400 1.125rem/1.6 var(--sans); }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.measure { max-width: 64ch; }
+
+/* nav */
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+.wordmark { font-family: var(--serif); font-size: 1.5rem; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.wordmark svg { width: 26px; height: 26px; }
+.nav ul { list-style: none; display: flex; gap: 28px; margin: 0; padding: 0; font-size: 1rem; }
+.nav ul a { text-decoration: none; color: var(--slate); }
+.nav ul a:hover { color: var(--ink); text-decoration: underline; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; padding: 40px 0 0; overflow: hidden; border-bottom: 2px solid var(--ink); }
+.hero h1 { font: 400 clamp(2.5rem, 5.2vw, 4.25rem)/1.04 var(--serif); letter-spacing: -0.015em; margin: 0 0 24px; }
+.lede { font-size: 1.25rem; color: var(--slate); margin: 0 0 32px; max-width: 34em; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px; font-weight: 700; font-size: 1.05rem; text-decoration: none; border: 2px solid var(--ink); }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.primary:hover { background: #22345a; }
+.btn.quiet { background: transparent; }
+.btn.quiet:hover { background: var(--paper); }
+.btn svg { width: 20px; height: 20px; }
+.fine { margin: 22px 0 0; font-size: 0.95rem; color: var(--slate); }
+
+/* the phone, standing in front of a rising sun */
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; padding-bottom: 0; }
+.sun { position: absolute; left: 50%; bottom: -230px; width: 480px; height: 480px; margin-left: -240px; border-radius: 50%; background: var(--marigold); z-index: 0; }
+.pulse { position: absolute; left: 50%; bottom: -230px; width: 480px; height: 480px; margin-left: -240px; border-radius: 50%; border: 2px solid var(--marigold); opacity: 0; z-index: 0; pointer-events: none; }
+.ringing .pulse { animation: pulse 1.6s ease-out infinite; }
+.ringing .pulse.p2 { animation-delay: 0.53s; }
+.ringing .pulse.p3 { animation-delay: 1.06s; }
+@keyframes pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.45); opacity: 0; } }
+
+.phone { position: relative; z-index: 1; width: 330px; height: 600px; background: var(--night); border-radius: 48px; padding: 12px; box-shadow: 0 30px 60px -20px rgba(14, 26, 44, 0.55); }
+.screen { height: 100%; border-radius: 37px; background: var(--paper); display: flex; flex-direction: column; overflow: hidden; }
+.statusbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 26px 0; font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.statusbar .bars { display: flex; gap: 3px; align-items: flex-end; height: 11px; }
+.statusbar .bars i { display: block; width: 3px; background: var(--ink); border-radius: 1px; }
+.caller { text-align: center; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+.avatar { width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font: 400 1.6rem var(--serif); }
+.ringing .avatar { animation: nudge 0.8s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+.caller .name { font: 400 1.5rem/1.2 var(--serif); }
+.caller .state { color: var(--slate); font-size: 0.95rem; min-height: 1.5em; }
+.log { flex: 1; overflow-y: auto; padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+.msg { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-size: 0.98rem; line-height: 1.45; }
+.msg.ai { background: var(--haze); border-bottom-left-radius: 6px; align-self: flex-start; }
+.msg.you { background: var(--ink); color: var(--paper); border-bottom-right-radius: 6px; align-self: flex-end; }
+.sys { align-self: center; font-size: 0.85rem; color: var(--slate); padding: 2px 0; }
+.sys.missed { color: #A2321F; font-weight: 700; }
+.result { margin-top: 4px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--marigold); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; }
+.result strong { display: block; margin-bottom: 6px; }
+.result ul { margin: 0; padding: 0; list-style: none; }
+.result li { display: flex; gap: 10px; padding: 2px 0; }
+.result li span:first-child { min-width: 3.4em; color: var(--slate); font-variant-numeric: tabular-nums; }
+
+.picker { position: relative; z-index: 1; margin: 22px 0 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; background: var(--paper); padding: 6px; border-radius: 999px; box-shadow: 0 6px 18px -10px rgba(14, 26, 44, 0.4); }
+.picker button { font: 700 0.95rem var(--sans); color: var(--ink); background: transparent; border: 0; padding: 9px 14px; border-radius: 999px; cursor: pointer; }
+.picker button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.picker button:hover:not([aria-pressed="true"]) { background: var(--haze); }
+
+/* sections */
+section.block { padding: 96px 0 0; }
+.block h2 { font: 400 clamp(1.9rem, 3.4vw, 2.6rem)/1.15 var(--serif); margin: 0 0 18px; letter-spacing: -0.01em; }
+.block > .wrap > p.intro { color: var(--slate); margin: 0 0 40px; }
+.first { padding-top: 120px; }
+
+.timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.timeline li { position: relative; padding: 0 0 30px 34px; display: grid; grid-template-columns: 5.5rem 1fr; gap: 8px 24px; }
+.timeline li::before { content: ""; position: absolute; left: -8px; top: 7px; width: 14px; height: 14px; border-radius: 50%; background: var(--haze); border: 2px solid var(--ink); }
+.timeline li.now::before { background: var(--marigold); border-color: var(--marigold); }
+.timeline time { font: 400 1.35rem/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.timeline p { margin: 0; max-width: 56ch; }
+
+.rules { display: grid; grid-template-columns: max-content 1fr; gap: 0; margin: 0; max-width: 820px; border-top: 1px solid var(--line); }
+.rules dt, .rules dd { margin: 0; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.rules dt { font-weight: 700; padding-right: 40px; }
+.rules dd { color: var(--slate); }
+
+.diagram { overflow-x: auto; margin: 8px 0 28px; padding-bottom: 6px; }
+.diagram svg { min-width: 760px; width: 100%; height: auto; display: block; }
+.stack { color: var(--slate); }
+.stack b { color: var(--ink); }
+
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 64px; margin-top: 12px; }
+.notes h3 { font-size: 1.2rem; margin: 0 0 8px; line-height: 1.35; }
+.notes p { margin: 0; color: var(--slate); }
+.notes p b { color: var(--ink); font-weight: 700; }
+.more { margin-top: 36px; }
+
+.steps { list-style: none; counter-reset: step; margin: 0 0 36px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.steps li { counter-increment: step; border-top: 2px solid var(--ink); padding-top: 14px; }
+.steps li::before { content: counter(step); font: 400 1.6rem var(--serif); display: block; margin-bottom: 6px; }
+.steps h3 { font-size: 1.05rem; margin: 0 0 4px; }
+.steps p { margin: 0; font-size: 1rem; color: var(--slate); }
+
+footer { margin-top: 120px; background: var(--night); color: #C9D3DF; padding: 48px 0 56px; font-size: 1rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+footer a { color: var(--paper); }
+footer p { margin: 0 0 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 16px; }
+  .notes { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .nav ul { gap: 18px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 1.0625rem; }
+  .nav ul li:not(:last-child) { display: none; }
+  .phone { width: 300px; height: 560px; }
+  .sun, .pulse { width: 400px; height: 400px; margin-left: -200px; bottom: -190px; }
+  .picker { border-radius: 24px; margin-bottom: 28px; }
+  .picker button { padding: 8px 12px; }
+  .nav { padding: 18px 0; }
+  .timeline li { grid-template-columns: 1fr; padding-left: 26px; }
+  .rules { grid-template-columns: 1fr; }
+  .rules dt { border-bottom: 0; padding-bottom: 2px; }
+  .rules dd { padding-top: 0; }
+  .steps { grid-template-columns: 1fr; }
+  section.block { padding-top: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ringing .pulse, .ringing .avatar { animation: none; }
+  .log { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap nav">
+  <a class="wordmark" href="./">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="20" r="10" fill="#F0A92E"/><rect x="0" y="22" width="32" height="10" fill="#E3EAF0"/><rect x="2" y="22" width="28" height="2.5" rx="1.25" fill="#14223A"/></svg>
+    Ringrise
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#built">How it's built</a></li>
+      <li><a href="https://github.com/AvyaktKota/ringrise/blob/main/docs/setup.md">Setup</a></li>
+      <li><a href="https://github.com/AvyaktKota/ringrise">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>A phone call every morning from an AI that knows your day.</h1>
+    <p class="lede">Ringrise is an open-source voice agent. It calls your real phone at your wake time, reads you your classes, meetings and deadlines, asks what you want to do with the rest of the day, and puts your answer on your calendar.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/AvyaktKota/ringrise">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        View on GitHub
+      </a>
+      <a class="btn quiet" href="https://github.com/AvyaktKota/ringrise/blob/main/docs/setup.md">Read the setup guide</a>
+    </div>
+    <p class="fine">MIT licensed. About $2 a month to run on your own accounts.</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="pulse" aria-hidden="true"></div>
+    <div class="pulse p2" aria-hidden="true"></div>
+    <div class="pulse p3" aria-hidden="true"></div>
+    <div class="phone" role="img" aria-label="Example phone call">
+      <div class="screen">
+        <div class="statusbar"><span id="clock">8:00</span><span class="bars" aria-hidden="true"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span></div>
+        <div class="caller">
+          <div class="avatar" aria-hidden="true">C</div>
+          <div class="name">Claude</div>
+          <div class="state" id="state">&nbsp;</div>
+        </div>
+        <div class="log" id="log" role="log" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="picker" role="group" aria-label="Replay the call">
+      <button type="button" data-run="answer" aria-pressed="true">Answer and plan</button>
+      <button type="button" data-run="callback" aria-pressed="false">Say “call me back”</button>
+      <button type="button" data-run="sleep" aria-pressed="false">Sleep through it</button>
+    </div>
+  </div>
+</div>
+
+<section class="block first" id="how">
+  <div class="wrap">
+    <h2>How a morning goes</h2>
+    <p class="intro measure">Nothing to open, no app to install. It's a regular phone call, so it rings through silent mode if you let that contact through.</p>
+    <ol class="timeline">
+      <li><time>5:46</time><p>A scheduled task reads your calendar and email and writes a short brief: what's on today, what's due, anything urgent.</p></li>
+      <li class="now"><time>8:00</time><p>Your phone rings. It waits for you to say hello, then reads you your day in about thirty seconds.</p></li>
+      <li><time>8:01</time><p>You say what you want to do with your free time. A real answer counts as awake. A mumbled “yeah” doesn't, so it calls again.</p></li>
+      <li><time>8:45</time><p>A planner turns your answer into calendar blocks, with meals worked in. Any time later, you can call the number back and ask it things.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>It calls once, not forever</h2>
+    <p class="intro measure">Wake-up calls that keep ringing are worse than alarms. These rules are tested, and every number lives in one config file.</p>
+    <dl class="rules">
+      <dt>You answer and give a plan</dt><dd>Done for the day.</dd>
+      <dt>You say “call me back”</dt><dd>Calls back in an hour, or at the time you asked for.</dd>
+      <dt>You say “stop calling,” decline, or hang up</dt><dd>Done for the day.</dd>
+      <dt>You don't pick up, or mumble</dt><dd>Tries again in 10 minutes.</dd>
+      <dt>You miss three calls</dt><dd>Stops. Never more than three wake calls a day.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="block" id="built">
+  <div class="wrap">
+    <h2>How it's built</h2>
+    <p class="intro measure">No server and no database. A scheduler starts a GitHub Action, the Action asks LiveKit Cloud to place the call, and everything the agent writes goes back into your own private repo.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 960 330" role="img" aria-labelledby="dia-t">
+        <title id="dia-t">Architecture: cron-job.org triggers a GitHub Action, which dispatches the LiveKit agent. The agent hears with Deepgram, thinks with Claude Haiku and speaks with ElevenLabs, and calls your phone through a Telnyx number. It reads the brief from your repo and saves transcripts there; scheduled tasks write the brief and turn transcripts into calendar blocks.</title>
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14223A"/></marker>
+        </defs>
+        <g font-family="Atkinson, system-ui, sans-serif" fill="#14223A">
+          <g stroke="#14223A" stroke-width="1.5" fill="#F7F9FB">
+            <rect x="1" y="45" width="138" height="70" rx="10"/>
+            <rect x="176" y="45" width="160" height="70" rx="10"/>
+            <rect x="374" y="10" width="300" height="140" rx="12" fill="#fff"/>
+            <rect x="712" y="45" width="104" height="70" rx="10"/>
+            <rect x="852" y="35" width="106" height="90" rx="18" fill="#14223A"/>
+            <rect x="374" y="230" width="300" height="80" rx="10"/>
+            <rect x="60" y="230" width="250" height="80" rx="10"/>
+            <rect x="738" y="230" width="220" height="80" rx="10"/>
+          </g>
+          <g fill="#E3EAF0" stroke="none">
+            <rect x="388" y="62" width="88" height="72" rx="8"/>
+            <rect x="480" y="62" width="88" height="72" rx="8"/>
+            <rect x="572" y="62" width="88" height="72" rx="8" fill="#F0A92E"/>
+          </g>
+          <g font-size="15" font-weight="700">
+            <text x="70" y="76" text-anchor="middle">cron-job.org</text>
+            <text x="256" y="76" text-anchor="middle">GitHub Actions</text>
+            <text x="524" y="38" text-anchor="middle">LiveKit Cloud agent</text>
+            <text x="764" y="76" text-anchor="middle">Telnyx</text>
+            <text x="905" y="78" text-anchor="middle" fill="#F7F9FB">Your phone</text>
+            <text x="524" y="262" text-anchor="middle">Your private repo</text>
+            <text x="185" y="262" text-anchor="middle">Scheduled tasks</text>
+            <text x="848" y="262" text-anchor="middle">Your calendar</text>
+          </g>
+          <g font-size="13" fill="#536479">
+            <text x="70" y="97" text-anchor="middle">8:00 trigger</text>
+            <text x="256" y="97" text-anchor="middle">dial.py, call rules</text>
+            <text x="764" y="97" text-anchor="middle">SIP number</text>
+            <text x="524" y="285" text-anchor="middle">brief in, transcripts out</text>
+            <text x="185" y="285" text-anchor="middle">5:46 brief, 8:45 planner</text>
+            <text x="848" y="285" text-anchor="middle">plan and meal blocks</text>
+          </g>
+          <g font-size="13" text-anchor="middle">
+            <text x="432" y="92" font-weight="700">Deepgram</text><text x="432" y="110" fill="#536479">hears you</text>
+            <text x="524" y="92" font-weight="700">Claude</text><text x="524" y="110" fill="#536479">thinks</text>
+            <text x="616" y="92" font-weight="700">ElevenLabs</text><text x="616" y="110" fill="#14223A">speaks</text>
+          </g>
+          <g stroke="#14223A" stroke-width="1.5" fill="none">
+            <path d="M139 80 H172" marker-end="url(#ar)"/>
+            <path d="M336 80 H370" marker-end="url(#ar)"/>
+            <path d="M678 80 H708" marker-start="url(#ar)" marker-end="url(#ar)"/>
+            <path d="M816 80 H848" marker-start="url(#ar)" marker-end="url(#ar)"/>
+            <path d="M524 154 V226" marker-start="url(#ar)" marker-end="url(#ar)"/>
+            <path d="M314 270 H370" marker-start="url(#ar)" marker-end="url(#ar)"/>
+            <path d="M185 314 V322 H848 V314" marker-end="url(#ar)"/>
+            <path d="M256 115 V200 H500 V226" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+          </g>
+          <g font-size="12" fill="#536479">
+            <text x="532" y="196">reads the brief, saves the call</text>
+            <text x="268" y="160">reads call results</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <p class="stack measure"><b>Stack:</b> Python, LiveKit Agents, Telnyx SIP, Deepgram Flux speech recognition, Claude Haiku through the Anthropic API, ElevenLabs voices with two backups, Krisp noise cancellation, GitHub Actions, pytest.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>What was hard</h2>
+    <p class="intro measure">A voice agent that works on a laptop is easy. One that sounds right over a phone line at 8 AM took most of the work.</p>
+    <div class="notes">
+      <div>
+        <h3>Replying before the pause gets awkward</h3>
+        <p>Silence on a phone call feels broken after about a second. The agent uses Deepgram Flux's end-of-turn model and starts drafting a reply on an early guess, runs the model with extended thinking off, and writes the opening while your phone is still ringing, so it plays the moment you say hello. Removing answering-machine detection alone cut <b>about 11 seconds</b> of dead air.</p>
+      </div>
+      <div>
+        <h3>Smooth in the browser, choppy on the phone</h3>
+        <p>The same agent and voice stuttered over the phone network. The cause was codec negotiation on the SIP trunk, and pinning it to <b>G.711 μ-law (PCMU)</b> fixed it. Krisp's telephony noise cancellation and an adaptive interruption model keep a noisy room from cutting it off mid-sentence.</p>
+      </div>
+      <div>
+        <h3>A bug that called every three minutes</h3>
+        <p>A duplicate agent job wrote “failed” while the real call was still going, so the dialer kept calling. Now the agent won't join a call that already has one, the dialer only trusts a result after the phone hangs up, and a <b>regression test replays that morning</b> against a fake LiveKit.</p>
+      </div>
+      <div>
+        <h3>Never going silent, for about $2 a month</h3>
+        <p>If the main voice fails mid-call, it falls back to a second and then a third provider. GitHub Actions is the dialer, the repo is the database, and LiveKit Cloud hosts the agent, so there's <b>nothing to keep running</b> yourself.</p>
+      </div>
+    </div>
+    <p class="more"><a href="https://github.com/AvyaktKota/ringrise#engineering-notes">Read the full engineering notes on GitHub</a></p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>Run your own</h2>
+    <p class="intro measure">Setup takes about two hours the first time. You need a US phone number to be called on, a GitHub account, and a card for the phone number.</p>
+    <ol class="steps">
+      <li><h3>Copy the template</h3><p>Make your own private repo and put your name, time zone and places in one config file.</p></li>
+      <li><h3>Add your keys</h3><p>LiveKit, Deepgram and Anthropic, plus ElevenLabs if you want its voices. They go in GitHub secrets.</p></li>
+      <li><h3>Get a number</h3><p>Buy a Telnyx number for about a dollar a month and connect it to LiveKit.</p></li>
+      <li><h3>Deploy and test</h3><p>Run two workflows, then a test call. It rings you within a minute or two.</p></li>
+    </ol>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/AvyaktKota/ringrise/blob/main/docs/setup.md">Read the setup guide</a>
+      <a class="btn quiet" href="https://github.com/AvyaktKota/ringrise">View on GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p>Built by Pradyun Kotcherelakota, AI student at UC San Diego.</p>
+      <p><a href="https://pradyun.vercel.app/">Portfolio</a>&ensp; <a href="https://github.com/AvyaktKota">GitHub</a>&ensp; <a href="https://www.linkedin.com/in/pradyunk">LinkedIn</a></p>
+    </div>
+    <div>
+      <p>MIT licensed. Ringrise uses the Claude API and isn't affiliated with Anthropic.</p>
+      <p>It only ever calls the one number you give it.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stage = document.getElementById("stage");
+  const log = document.getElementById("log");
+  const state = document.getElementById("state");
+  const clock = document.getElementById("clock");
+  const buttons = [...document.querySelectorAll("[data-run]")];
+
+  const opening = "Morning, Alex. It's Claude, your AI assistant. You've got Chem 101 at nine thirty, lab at two, and problem set seven is due tonight. What do you want to do with your free time?";
+  const scripts = {
+    answer: [
+      ["ring", "8:00"], ["connect"],
+      ["you", "Hello?"],
+      ["ai", opening],
+      ["you", "Gym after lab, then the library to finish the problem set."],
+      ["ai", "Got it. Gym after lab, then the library for the problem set. I'll put that on your calendar. Have a good one."],
+      ["end", "Call ended, 0:41"],
+      ["result", "8:45", "Added to your calendar", [["12:30", "Lunch at the dining hall"], ["3:00", "Gym"], ["4:15", "Library: problem set 7"], ["7:00", "Dinner"]]],
+    ],
+    callback: [
+      ["ring", "8:00"], ["connect"],
+      ["you", "Hello?"],
+      ["ai", opening],
+      ["you", "Can you call me back in an hour?"],
+      ["ai", "Sure. I'll call you back at nine. Talk soon."],
+      ["end", "Call ended, 0:19"],
+      ["ring", "9:00"], ["connect"],
+      ["you", "Okay, I'm up."],
+      ["ai", "Good. So what's the plan for your free time today?"],
+      ["you", "Library after class, then dinner with friends."],
+      ["ai", "Library after class, then dinner. You're set."],
+      ["end", "Call ended, 0:28"],
+      ["note", "Two calls today. Done until tomorrow."],
+    ],
+    sleep: [
+      ["ring", "8:00"], ["missed"],
+      ["ring", "8:11"], ["missed"],
+      ["ring", "8:22"], ["missed"],
+      ["note", "That's three. No more calls today."],
+    ],
+  };
+
+  let run = 0;
+  let chosen = false;  // the visitor picked a scenario before autoplay began
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  const add = (el) => { log.appendChild(el); log.scrollTop = log.scrollHeight; return el; };
+  const node = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; return d; };
+
+  async function play(name) {
+    const id = ++run;
+    log.textContent = "";
+    stage.classList.remove("ringing");
+    for (const step of scripts[name]) {
+      if (id !== run) return;
+      const [kind, a, b, c] = step;
+      if (kind === "ring") {
+        clock.textContent = a;
+        state.textContent = "Incoming call";
+        stage.classList.add("ringing");
+        await wait(1800);
+      } else if (kind === "connect") {
+        stage.classList.remove("ringing");
+        state.textContent = "Connected";
+        add(node("sys", `${clock.textContent} Answered`));
+        await wait(500);
+      } else if (kind === "missed") {
+        stage.classList.remove("ringing");
+        state.textContent = "Missed call";
+        add(node("sys missed", `${clock.textContent} Missed call`));
+        await wait(900);
+      } else if (kind === "you") {
+        await wait(500);
+        add(node("msg you", a));
+        await wait(700);
+      } else if (kind === "ai") {
+        const bubble = add(node("msg ai", ""));
+        const words = a.split(" ");
+        for (let i = 0; i < words.length; i++) {
+          if (id !== run) return;
+          bubble.textContent = words.slice(0, i + 1).join(" ");
+          log.scrollTop = log.scrollHeight;
+          await wait(55);
+        }
+        await wait(600);
+      } else if (kind === "end") {
+        state.textContent = "Call ended";
+        add(node("sys", a));
+        await wait(900);
+      } else if (kind === "note") {
+        state.textContent = "No more calls today";
+        add(node("sys", a));
+      } else if (kind === "result") {
+        clock.textContent = a;
+        const card = node("result", "");
+        const title = document.createElement("strong");
+        title.textContent = `${a} ${b}`;
+        const list = document.createElement("ul");
+        for (const [t, label] of c) {
+          const li = document.createElement("li");
+          const time = document.createElement("span");
+          const what = document.createElement("span");
+          time.textContent = t;
+          what.textContent = label;
+          li.append(time, what);
+          list.append(li);
+        }
+        card.append(title, list);
+        add(card);
+      }
+    }
+  }
+
+  buttons.forEach((btn) => btn.addEventListener("click", () => {
+    chosen = true;
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    play(btn.dataset.run);
+  }));
+  setTimeout(() => { if (!chosen) play("answer"); }, reduce ? 0 : 700);
+})();
+</script>
+</body>
+</html>
