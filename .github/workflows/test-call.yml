@@ -1,0 +1,31 @@
+# The agent calls your phone once, right now. The agent itself runs on LiveKit
+# Cloud; this job only asks it to dial and waits for the result.
+name: Test call (phone)
+
+on: workflow_dispatch
+
+concurrency:
+  group: dialer
+  cancel-in-progress: false
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "livekit-api>=1.2.3" aiohttp
+      - name: Call my phone
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CALLS_ENABLED: ${{ vars.CALLS_ENABLED }}
+          CALL_HOURS: ${{ vars.CALL_HOURS }}
+        run: python dial.py --test

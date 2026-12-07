@@ -1,0 +1,74 @@
+# Step 2: talk to the agent in your browser.
+# Actions tab > "Practice call (browser)" > Run workflow. When the log says the
+# agent is online, open the LiveKit Agent Console and press Start.
+name: Practice call (browser)
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minutes to keep the agent online (max 30)"
+        required: true
+        default: "15"
+
+concurrency:
+  group: agent
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Download model files
+        run: python agent.py download-files
+
+      - name: Run the agent
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_REPO: ${{ github.repository }}
+          REPO_TOKEN: ${{ secrets.REPO_TOKEN }}
+          ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY }}
+          ELEVEN_VOICE: ${{ vars.ELEVEN_VOICE }}
+          ELEVEN_MODEL: ${{ vars.ELEVEN_MODEL }}
+          AGENT_NAME: ""          # auto-join any new room, so the console finds it
+          TTS_VOICE: ${{ vars.TTS_VOICE }}   # optional repo variables; blank = defaults in agent.py
+          TTS_SPEED: ${{ vars.TTS_SPEED }}
+          NOISE_CANCELLATION: ${{ vars.NOISE_CANCELLATION }}
+          MINUTES_INPUT: ${{ inputs.minutes }}
+        run: |
+          MIN="$MINUTES_INPUT"
+          case "$MIN" in ''|*[!0-9]*) MIN=15 ;; esac
+          if [ "$MIN" -gt 30 ]; then MIN=30; fi
+          echo "::notice::Agent online for $MIN minutes. Open cloud.livekit.io, pick your project, then Agents > Console."
+          timeout --signal=INT --kill-after=60s "${MIN}m" python agent.py start || true
+
+      - name: Save practice transcripts
+        if: always()
+        run: |
+          git config user.name "ringrise"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add transcripts
+          if git diff --cached --quiet; then
+            echo "No new transcripts."
+          else
+            git commit -m "Practice call transcripts"
+            git pull --rebase origin main   # main may have moved while the agent ran
+            git push
+          fi

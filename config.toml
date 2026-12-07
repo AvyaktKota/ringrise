@@ -1,0 +1,31 @@
+# Personal settings for your Ringrise agent. Nothing secret goes here: keys and
+# phone numbers live in GitHub secrets. Change this file, then run the
+# "Deploy agent" workflow so the agent picks it up.
+
+[you]
+name = "Alex"                       # what the agent calls you
+pronouns = "they/them"
+about = "a college student"         # one line of context for the agent
+timezone = "America/Los_Angeles"    # any IANA time zone
+
+[assistant]
+name = "Claude"            # what the voice calls itself on the phone
+introduce_as_ai = true     # opens with "It's Claude, your AI assistant." Keep this on if anyone else might pick up.
+
+[wake_call]
+# The morning call is started by cron-job.org (see README). These rules decide
+# what happens after that first ring.
+max_calls_per_day = 3     # never more than this many wake calls in one day
+retry_minutes = 10        # after a missed call (no answer, voicemail, mumbling)
+callback_minutes = 60     # when you say "call me back"
+# The backup GitHub schedule won't start a wake call at or after this hour
+# (GitHub's scheduler can run hours late).
+backup_latest_hour = 10
+
+[speech]
+# Words the speech recognizer should expect: your name, places, classes, work.
+# Phone audio garbles unusual names, so list the ones you'll say.
+keyterms = ["Alex", "Main Library", "Chem 101"]
+# How the agent should read words the phone line tends to garble, e.g.
+# '"Main Libby" means Main Library.' Leave empty to start; fill it in from your transcripts.
+hints = ""

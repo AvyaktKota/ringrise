@@ -1,0 +1,32 @@
+# Lint and test on every code change. Transcript and call-result commits made by
+# the agent don't touch these paths, so they don't use up Actions minutes.
+name: CI
+
+on:
+  push:
+    paths: ["**.py", "tests/**", "pyproject.toml", "requirements.txt", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["**.py", "tests/**", "pyproject.toml", "requirements.txt", ".github/workflows/ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: pip install "livekit-api>=1.2.3" aiohttp pytest ruff
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest

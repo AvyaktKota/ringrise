@@ -1,0 +1,96 @@
+# Puts the voice agent on LiveKit Cloud. Run it by hand (Actions > Deploy
+# agent > Run workflow) after changing the agent's code or any of its keys.
+name: Deploy agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: "ElevenLabs voice ID to switch to (leave blank to keep the ELEVEN_VOICE setting)"
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy-agent
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    env:
+      LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+      LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+      LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the agent's keys
+        id: first
+        env:
+          DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY }}
+          REPO_TOKEN: ${{ secrets.REPO_TOKEN }}
+          MY_PHONE: ${{ secrets.MY_PHONE }}
+          ELEVEN_VOICE: ${{ inputs.voice || vars.ELEVEN_VOICE || secrets.ELEVEN_VOICE }}
+          ELEVEN_MODEL: ${{ vars.ELEVEN_MODEL || secrets.ELEVEN_MODEL }}
+          TTS_VOICE: ${{ vars.TTS_VOICE || secrets.TTS_VOICE }}
+          CALL_HOURS: ${{ vars.CALL_HOURS || secrets.CALL_HOURS }}
+          INTERRUPTIONS: ${{ vars.INTERRUPTIONS || secrets.INTERRUPTIONS }}
+          NOISE_CANCELLATION: ${{ vars.NOISE_CANCELLATION || secrets.NOISE_CANCELLATION }}
+          AGENT_NAME: ringrise
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          # LiveKit Cloud stores these encrypted and hands them to the agent.
+          # Settings always get a value, so deleting a repo variable resets it on
+          # LiveKit too (otherwise the old value would stick).
+          ELEVEN_VOICE="${ELEVEN_VOICE:-nPczCjzI2devNBz1zQrb}"
+          ELEVEN_MODEL="${ELEVEN_MODEL:-eleven_v4_turbo}"
+          TTS_VOICE="${TTS_VOICE:-Grayson}"
+          CALL_HOURS="${CALL_HOURS:-0-24}"
+          INTERRUPTIONS="${INTERRUPTIONS:-on}"
+          NOISE_CANCELLATION="${NOISE_CANCELLATION:-on}"
+          echo "Voice $ELEVEN_VOICE ($ELEVEN_MODEL), backup $TTS_VOICE, interruptions $INTERRUPTIONS, noise filter $NOISE_CANCELLATION, call hours $CALL_HOURS"
+          list=""
+          for k in DEEPGRAM_API_KEY ANTHROPIC_API_KEY ELEVEN_API_KEY REPO_TOKEN MY_PHONE ELEVEN_VOICE ELEVEN_MODEL TTS_VOICE CALL_HOURS INTERRUPTIONS NOISE_CANCELLATION AGENT_NAME GITHUB_REPO; do
+            v="${!k}"
+            if [ -n "$v" ]; then list="${list:+$list,}$k=$v"; fi
+          done
+          echo "SECRET_LIST=$list" >> "$GITHUB_ENV"
+          if [ -z "$REPO_TOKEN" ]; then echo "::warning::REPO_TOKEN secret is missing, so the agent can't read the brief or save transcripts."; fi
+          if [ -f livekit.toml ]; then echo "create=false" >> "$GITHUB_OUTPUT"; else echo "create=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Create the agent (first time only)
+        if: steps.first.outputs.create == 'true'
+        uses: livekit/deploy-action@v2.12.2
+        with:
+          OPERATION: create
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Save livekit.toml (first time only)
+        if: steps.first.outputs.create == 'true'
+        run: |
+          git config user.name "ringrise"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add livekit.toml
+          git commit -m "Add livekit.toml for the deployed agent"
+          git pull --rebase origin main
+          git push
+
+      - name: Deploy the latest code
+        if: steps.first.outputs.create == 'false'
+        uses: livekit/deploy-action@v2.12.2
+        with:
+          OPERATION: deploy
+
+      - name: Wait until it's running
+        uses: livekit/deploy-action@v2.12.2
+        with:
+          OPERATION: status-retry
+          TIMEOUT: 8m

@@ -1,0 +1,26 @@
+# Step 3: run once after the Telnyx SIP connection exists (safe to re-run).
+name: Phone setup (one time)
+
+on: workflow_dispatch
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "livekit-api>=1.2.3"
+      - name: Create the LiveKit outbound trunk
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          TELNYX_SIP_USER: ${{ secrets.TELNYX_SIP_USER }}
+          TELNYX_SIP_PASSWORD: ${{ secrets.TELNYX_SIP_PASSWORD }}
+          AGENT_NUMBER: ${{ secrets.AGENT_NUMBER }}
+          MY_PHONE: ${{ secrets.MY_PHONE }}
+          PHONE_CODECS: ${{ vars.PHONE_CODECS }}
+        run: python setup_phone.py

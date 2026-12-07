@@ -1,0 +1,44 @@
+# The morning wake call. cron-job.org starts it on time (see README). GitHub's
+# own schedule below is only a backup: it can run hours late, so dial.py skips
+# it if a call already went out today or if it's past backup_latest_hour.
+# Call rules (max 3 a day, retry gap, call-back time) live in config.toml.
+name: Wake call
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup:
+        description: "Backup run (skip if a call already went out today)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "15 16 * * *"  # 8:15 AM PST (9:15 AM in summer time); backup only
+
+concurrency:
+  group: dialer
+  cancel-in-progress: false
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    # Room for 3 calls with up to two 1-hour call-backs in between.
+    timeout-minutes: 170
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "livekit-api>=1.2.3" aiohttp
+      - name: Wake call
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CALLS_ENABLED: ${{ vars.CALLS_ENABLED }}
+          CALL_HOURS: ${{ vars.CALL_HOURS }}
+          BACKUP: ${{ github.event_name == 'schedule' || inputs.backup }}
+        run: |
+          if [ "$BACKUP" = "true" ]; then python dial.py --backup; else python dial.py; fi

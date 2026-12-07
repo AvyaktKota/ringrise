@@ -1,0 +1,12 @@
+# Keys never go in the repo: they live in GitHub secrets.
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.pyc
+venv/
+.venv/
+.ruff_cache/
+out/
+.pytest_cache/
