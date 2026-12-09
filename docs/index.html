@@ -3,102 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ringrise: good morning, it's for you</title>
-<meta name="description" content="Ringrise is an open-source AI that phones you every morning, reads you your day, and plans it with you.">
-<meta property="og:title" content="Ringrise: good morning, it's for you">
-<meta property="og:description" content="An open-source AI that phones you every morning, reads you your day, and plans it with you.">
+<title>Ringrise: wake up to a call, not an alarm</title>
+<meta name="description" content="Ringrise is an open-source AI that phones you every morning, tells you what's on today, and puts your plan on the calendar.">
+<meta property="og:title" content="Ringrise: wake up to a call, not an alarm">
+<meta property="og:description" content="An open-source AI that phones you every morning, tells you what's on today, and puts your plan on the calendar.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://avyaktkota.github.io/ringrise/">
 <meta property="og:image" content="https://avyaktkota.github.io/ringrise/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0c0a1d">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face {
+  font-family: "Bricolage";
+  src: url("assets/fonts/BricolageGrotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
 :root {
-  --black: #000;
-  --ink: #1d1d1f;
-  --mist: #f5f5f7;
-  --white: #fff;
-  --gray: #6e6e73;
-  --gray-2: #86868b;
-  --gray-on-dark: #a1a1a6;
-  --hair: #d2d2d7;
-  --blue: #0071e3;
-  --blue-on-dark: #2997ff;
-  --sun: #ff9f0a;
+  --night: #0c0a1d;
+  --night-2: #141128;
+  --raised: #1d1838;
+  --line: rgba(232, 224, 255, 0.1);
+  --text: #f3eeff;
+  --muted: #a8a1c4;
+  --faint: #6f6890;
+  --sun: #ffb547;
+  --coral: #ff7350;
+  --lilac: #9d8cff;
   --green: #30d158;
   --red: #ff3b30;
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, Arial, sans-serif;
-  --rounded: "SF Pro Rounded", ui-rounded, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif;
-  --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --display: "Bricolage", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --text-font: "Bricolage", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, Arial, sans-serif;
+  --ios-rounded: "SF Pro Rounded", ui-rounded, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   --z-nav: 10;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; }
-body { margin: 0; font-family: var(--font); font-size: 17px; line-height: 1.47059; letter-spacing: -0.022em; color: var(--ink); background: var(--black); -webkit-font-smoothing: antialiased; font-synthesis: none; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; background: var(--night); }
+body {
+  margin: 0; font-family: var(--text-font); font-size: 18px; line-height: 1.55; color: var(--text);
+  font-variation-settings: "opsz" 16; -webkit-font-smoothing: antialiased;
+  background: linear-gradient(180deg, #0c0a1d 0%, #0e0b22 40%, #150f2b 70%, #23132c 92%, #2b1528 100%);
+  overflow-x: clip;
+}
 a { color: inherit; }
 svg { display: block; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--blue-on-dark); outline-offset: 3px; border-radius: 8px; }
-h1, h2, h3 { text-wrap: balance; margin: 0; font-weight: 600; }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; border-radius: 10px; }
+h1, h2, h3 { margin: 0; font-family: var(--display); text-wrap: balance; }
 p { text-wrap: pretty; }
-.wrap { width: min(980px, calc(100% - 44px)); margin: 0 auto; }
+.wrap { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
 
-/* ---------- local nav ---------- */
-.nav { position: sticky; top: 0; z-index: var(--z-nav); height: 52px; background: rgba(22, 22, 23, 0.78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); color: var(--mist); }
-.nav::after { content: ""; position: absolute; inset: auto 0 0 0; height: 1px; background: rgba(255, 255, 255, 0.12); }
-.nav .wrap { height: 100%; display: flex; align-items: center; gap: 24px; }
-.nav-title { font-size: 21px; font-weight: 600; letter-spacing: 0.011em; text-decoration: none; display: flex; align-items: center; gap: 9px; margin-right: auto; }
-.nav-title svg { width: 24px; height: 24px; border-radius: 6px; }
-.nav-links { display: flex; gap: 24px; font-size: 12px; letter-spacing: -0.01em; }
-.nav-links a { color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: color 0.2s; }
-.nav-links a:hover { color: #fff; }
-.pill { display: inline-flex; align-items: center; background: var(--blue); color: #fff; border-radius: 980px; font-size: 12px; padding: 4px 12px; text-decoration: none; letter-spacing: -0.01em; line-height: 1.33; }
-.pill:hover { background: #0077ed; }
+/* ---------- nav ---------- */
+.nav { position: sticky; top: 0; z-index: var(--z-nav); background: linear-gradient(180deg, rgba(12, 10, 29, 0.92), rgba(12, 10, 29, 0.72)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+.nav.scrolled { border-bottom-color: var(--line); }
+.nav .wrap { height: 68px; display: flex; align-items: center; gap: 36px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; font-variation-settings: "opsz" 48, "wdth" 92; margin-right: auto; }
+.brand svg { width: 30px; height: 30px; }
+.nav-links { display: flex; gap: 28px; font-size: 15px; }
+.nav-links a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text); }
+.star { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--text); background: rgba(255, 181, 71, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.38); transition: background 0.2s, box-shadow 0.2s; }
+.star:hover { background: rgba(255, 181, 71, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.6), 0 0 24px rgba(255, 181, 71, 0.25); }
+.star svg { width: 16px; height: 16px; color: var(--sun); }
 
 /* ---------- hero ---------- */
-.hero { background: var(--black); color: var(--mist); text-align: center; padding: 64px 0 0; overflow: clip; }
-.hero-name { font-size: 28px; line-height: 1.14; font-weight: 600; letter-spacing: 0.007em; color: var(--sun); margin: 0 0 6px; }
-.hero h1 { font-size: clamp(48px, 7.2vw, 80px); line-height: 1.05; letter-spacing: -0.015em; }
-.hero-sub { font-size: clamp(19px, 2vw, 24px); line-height: 1.33; color: var(--gray-on-dark); max-width: 27em; margin: 18px auto 0; letter-spacing: 0.009em; }
-.hero-sub b { color: var(--mist); font-weight: 600; }
-.ctas { display: flex; justify-content: center; align-items: center; gap: 30px; flex-wrap: wrap; margin-top: 28px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: #fff; border-radius: 980px; padding: 11px 21px; font-size: 17px; text-decoration: none; letter-spacing: -0.022em; transition: background 0.2s; }
-.btn:hover { background: #0077ed; }
-.btn svg { width: 17px; height: 17px; }
-.more { font-size: 17px; text-decoration: none; color: var(--blue-on-dark); }
-.more::after { content: "\00a0\203A"; font-size: 1.2em; line-height: 0; position: relative; top: 0.05em; }
-.more:hover { text-decoration: underline; }
-.price { margin: 18px 0 0; font-size: 14px; color: var(--gray-2); letter-spacing: -0.016em; }
+.hero { position: relative; padding: 28px 0 40px; }
+.hero .wrap { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(48px, 6.6vw, 88px); line-height: 0.98; font-weight: 720; letter-spacing: -0.018em; font-variation-settings: "opsz" 96, "wdth" 90; }
+.hero h1 .warm { color: var(--sun); text-shadow: 0 0 40px rgba(255, 181, 71, 0.45); }
+.lede { font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; color: var(--muted); margin: 26px 0 0; max-width: 31em; }
+.lede b { color: var(--text); font-weight: 600; }
+.ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 36px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px; border-radius: 999px; font-size: 17px; font-weight: 650; text-decoration: none; letter-spacing: -0.01em; transition: transform 0.2s var(--ease), box-shadow 0.25s, background 0.2s; }
+.btn svg { width: 19px; height: 19px; }
+.btn.primary { background: var(--sun); color: #1a1006; box-shadow: 0 0 0 1px rgba(255, 210, 140, 0.6) inset, 0 10px 40px -8px rgba(255, 150, 60, 0.7), 0 0 60px rgba(255, 170, 70, 0.25); }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 220, 160, 0.8) inset, 0 16px 50px -8px rgba(255, 150, 60, 0.85), 0 0 80px rgba(255, 170, 70, 0.35); }
+.btn.ghost { color: var(--text); box-shadow: inset 0 0 0 1px var(--line); background: rgba(255, 255, 255, 0.03); }
+.btn.ghost:hover { background: rgba(255, 255, 255, 0.07); }
+.stack { margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 14px; color: var(--faint); align-items: center; }
+.stack span { color: var(--muted); font-weight: 600; letter-spacing: 0.01em; }
 
-/* ---------- the live demo ---------- */
-.demo { position: relative; margin: 60px auto 0; padding-bottom: 64px; display: flex; flex-direction: column; align-items: center; }
-.spill { --day: 0; position: absolute; top: 4%; left: 50%; width: 760px; height: 760px; margin-left: -380px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 176, 110, 0.22), transparent 70%); opacity: calc(0.35 + var(--day) * 0.65); transition: opacity 2.4s var(--ease); }
+/* the stage: sun glow, call rings, phone */
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; padding: 12px 0 0; isolation: isolate; }
+.sun-glow { position: absolute; z-index: -2; left: 50%; top: 46%; width: 820px; height: 820px; margin: -410px 0 0 -410px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 180, 85, calc(0.46 + var(--day, 0) * 0.3)), rgba(255, 112, 72, calc(0.24 + var(--day, 0) * 0.14)) 36%, rgba(157, 140, 255, 0.1) 60%, transparent 74%);
+  transition: background 2.4s var(--ease); }
+.ringing .sun-glow { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.rings { position: absolute; z-index: -1; left: 50%; top: 46%; width: 0; height: 0; pointer-events: none; }
+.rings i { position: absolute; left: -200px; top: -200px; width: 400px; height: 400px; border-radius: 50%; border: 1.5px solid rgba(255, 190, 110, 0.55); box-shadow: 0 0 24px rgba(255, 170, 80, 0.35), inset 0 0 24px rgba(255, 170, 80, 0.2); opacity: 0; }
+.ringing .rings i { animation: ripple 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+.ringing .rings i:nth-child(2) { animation-delay: 0.8s; }
+.ringing .rings i:nth-child(3) { animation-delay: 1.6s; }
+@keyframes ripple { 0% { transform: scale(0.7); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: scale(1.9); opacity: 0; } }
 
 .iphone {
-  --pw: min(330px, 80vw);
+  --pw: min(300px, 76vw);
   --u: calc(var(--pw) / 390);
   position: relative; width: var(--pw); aspect-ratio: 390 / 845;
   border-radius: calc(66 * var(--u)); padding: calc(13 * var(--u));
-  background: linear-gradient(90deg, #77777c 0%, #2e2e31 2.5%, #1c1c1e 6%, #2a2a2d 50%, #1c1c1e 94%, #2e2e31 97.5%, #77777c 100%);
-  box-shadow: inset 0 0 0 calc(1.5 * var(--u)) #8e8e93, inset 0 0 0 calc(4 * var(--u)) #0d0d0e, 0 60px 100px -40px rgba(0, 0, 0, 0.95);
-  animation: rise 1.4s var(--ease) both 0.1s;
-  text-align: left; letter-spacing: 0; line-height: 1.25;
+  background: linear-gradient(90deg, #6d6a80 0%, #2b2838 2.5%, #1a1824 6%, #262333 50%, #1a1824 94%, #2b2838 97.5%, #6d6a80 100%);
+  box-shadow: inset 0 0 0 calc(1.5 * var(--u)) #8b879e, inset 0 0 0 calc(4 * var(--u)) #0b0a12, 0 50px 90px -30px rgba(0, 0, 0, 0.9), 0 0 80px rgba(255, 160, 80, 0.12);
+  animation: rise 1.4s var(--ease) both 0.15s;
+  text-align: left; letter-spacing: 0; line-height: 1.25; font-family: var(--ios); font-variation-settings: normal;
 }
-@keyframes rise { from { transform: translateY(70px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
-.hw { position: absolute; width: calc(4 * var(--u)); border-radius: calc(2 * var(--u)); background: linear-gradient(90deg, #4a4a4e, #8e8e93 60%, #5a5a5e); }
+@keyframes rise { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+.hw { position: absolute; width: calc(4 * var(--u)); border-radius: calc(2 * var(--u)); background: linear-gradient(90deg, #47445a, #8b879e 60%, #57546a); }
 .hw.action { left: calc(-3 * var(--u)); top: calc(150 * var(--u)); height: calc(32 * var(--u)); }
 .hw.up { left: calc(-3 * var(--u)); top: calc(212 * var(--u)); height: calc(60 * var(--u)); }
 .hw.down { left: calc(-3 * var(--u)); top: calc(286 * var(--u)); height: calc(60 * var(--u)); }
-.hw.side { right: calc(-3 * var(--u)); top: calc(232 * var(--u)); height: calc(98 * var(--u)); background: linear-gradient(270deg, #4a4a4e, #8e8e93 60%, #5a5a5e); }
+.hw.side { right: calc(-3 * var(--u)); top: calc(232 * var(--u)); height: calc(98 * var(--u)); background: linear-gradient(270deg, #47445a, #8b879e 60%, #57546a); }
 
 .screen { --day: 0; position: relative; width: 100%; height: 100%; border-radius: calc(53 * var(--u)); overflow: hidden; color: #fff; isolation: isolate; background: #04060f; }
 .screen::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit; background: linear-gradient(118deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 28%, transparent 42%); }
-
-/* wallpaper: a sunrise that moves with the morning */
 .wall { position: absolute; inset: 0; z-index: 0; }
 .wall .sky, .wall .sky-day { position: absolute; inset: 0; }
 .wall .sky { background: linear-gradient(180deg, #03050d 0%, #0a1230 34%, #1b2450 52%, #4a3557 66%, #9c5b5c 76%, #d98a62 84%); }
@@ -116,19 +143,16 @@ p { text-wrap: pretty; }
 .island.live { width: calc(214 * var(--u)); }
 .island.live::after { opacity: 0; }
 .island.live .lead, .island.live .trail { opacity: 1; transition-delay: 0.25s; }
-
 .status { position: absolute; z-index: 7; inset: 0 0 auto 0; height: calc(58 * var(--u)); padding: 0 calc(30 * var(--u)) 0 calc(40 * var(--u)); display: flex; align-items: center; justify-content: space-between; font-size: calc(17 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; }
 .status .icons { display: flex; align-items: center; gap: calc(6 * var(--u)); }
 .status .icons svg { height: calc(12 * var(--u)); width: auto; }
 .status .icons svg.batt { height: calc(13 * var(--u)); }
 .on-lock .status-time { visibility: hidden; }
-
 .layer { position: absolute; inset: 0; z-index: 2; opacity: 0; visibility: hidden; transition: opacity 0.5s var(--ease), visibility 0s linear 0.5s; }
 .layer.on { opacity: 1; visibility: visible; transition: opacity 0.5s var(--ease), visibility 0s; }
 
-/* lock screen */
 .lock-date { position: absolute; top: calc(90 * var(--u)); width: 100%; text-align: center; font-size: calc(20 * var(--u)); font-weight: 600; color: rgba(255, 255, 255, 0.86); }
-.lock-clock { position: absolute; top: calc(108 * var(--u)); width: 100%; text-align: center; font-family: var(--rounded); font-size: calc(108 * var(--u)); font-weight: 600; letter-spacing: calc(-2 * var(--u)); line-height: 1; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.94); transition: opacity 0.3s, filter 0.3s; }
+.lock-clock { position: absolute; top: calc(108 * var(--u)); width: 100%; text-align: center; font-family: var(--ios-rounded); font-size: calc(108 * var(--u)); font-weight: 600; letter-spacing: calc(-2 * var(--u)); line-height: 1; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.94); transition: opacity 0.3s, filter 0.3s; }
 .lock-clock.tick { opacity: 0.2; filter: blur(4px); }
 .notifs { position: absolute; z-index: 3; left: calc(12 * var(--u)); right: calc(12 * var(--u)); bottom: calc(126 * var(--u)); display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
 .notif { display: grid; grid-template-columns: calc(38 * var(--u)) 1fr auto; gap: 0 calc(10 * var(--u)); align-items: start; padding: calc(13 * var(--u)) calc(14 * var(--u)); border-radius: calc(24 * var(--u)); background: rgba(246, 246, 248, 0.82); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); color: #000; font-size: calc(15 * var(--u)); line-height: 1.3; animation: drop 0.55s var(--ease) both; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); }
@@ -142,14 +166,13 @@ p { text-wrap: pretty; }
 .ico-cal { background: #fff; color: #000; display: flex !important; flex-direction: column; justify-content: center; align-items: center; line-height: 1; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14); }
 .ico-cal small { color: #ff3b30; font-size: calc(8 * var(--u)); font-weight: 600; letter-spacing: 0.02em; }
 .ico-cal span { font-size: calc(20 * var(--u)); font-weight: 300; }
-.ico-app { background: #000; }
+.ico-app { background: var(--night); }
 .ico-app svg { width: 86% !important; height: 86% !important; }
 .lock-btns { position: absolute; z-index: 3; left: calc(46 * var(--u)); right: calc(46 * var(--u)); bottom: calc(46 * var(--u)); display: flex; justify-content: space-between; }
 .lock-btns span { width: calc(50 * var(--u)); height: calc(50 * var(--u)); border-radius: 50%; background: rgba(20, 22, 34, 0.36); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); display: grid; place-items: center; }
 .lock-btns svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
 .home { position: absolute; z-index: 8; bottom: calc(9 * var(--u)); left: 50%; width: calc(140 * var(--u)); height: calc(5 * var(--u)); margin-left: calc(-70 * var(--u)); border-radius: 99px; background: rgba(255, 255, 255, 0.92); }
 
-/* incoming call */
 .veil { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); -webkit-backdrop-filter: blur(calc(30 * var(--u))) saturate(150%); backdrop-filter: blur(calc(30 * var(--u))) saturate(150%); }
 .in-head { position: absolute; top: calc(104 * var(--u)); width: 100%; text-align: center; }
 .in-head .who { font-size: calc(46 * var(--u)); font-weight: 600; letter-spacing: calc(-0.4 * var(--u)); }
@@ -170,7 +193,6 @@ p { text-wrap: pretty; }
 .ringing .accept::before { animation: halo 1.6s ease-out infinite; }
 @keyframes halo { from { transform: scale(1); opacity: 0.85; } to { transform: scale(1.55); opacity: 0; } }
 
-/* in call */
 .veil.deep { background: rgba(8, 9, 14, 0.58); -webkit-backdrop-filter: blur(calc(46 * var(--u))) saturate(120%); backdrop-filter: blur(calc(46 * var(--u))) saturate(120%); }
 .call-head { position: absolute; top: calc(70 * var(--u)); width: 100%; text-align: center; }
 .call-head .who { font-size: calc(32 * var(--u)); font-weight: 600; letter-spacing: calc(-0.2 * var(--u)); }
@@ -192,331 +214,317 @@ p { text-wrap: pretty; }
 .bubble.you { align-self: flex-end; background: #0a84ff; border-bottom-right-radius: calc(6 * var(--u)); }
 .controls { position: absolute; left: calc(34 * var(--u)); right: calc(34 * var(--u)); bottom: calc(52 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr); row-gap: calc(18 * var(--u)); justify-items: center; transition: opacity 0.3s; }
 .ctl { display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u)); font-size: calc(13 * var(--u)); background: none; border: 0; padding: 0; color: #fff; -webkit-tap-highlight-color: transparent; }
-.ctl .disc { width: calc(74 * var(--u)); height: calc(74 * var(--u)); border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.18); color: #fff; transition: background 0.2s, color 0.2s, transform 0.2s var(--ease); }
+.ctl .disc { width: calc(74 * var(--u)); height: calc(74 * var(--u)); border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.18); transition: transform 0.2s var(--ease); }
 .ctl .disc svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
 button.ctl { cursor: pointer; }
 button.ctl:active .disc, .ctl.pressed .disc { transform: scale(0.9); }
-.ctl[aria-pressed="true"] .disc { background: #fff; color: #000; }
 .ctl.end .disc { background: var(--red); }
 .ended .controls { opacity: 0.35; }
 .dim { opacity: 0.5; }
 
-/* demo controls, in the style of Apple's media controls */
-.caption { min-height: 1.5em; margin: 28px 20px 16px; font-size: 14px; color: var(--gray-on-dark); letter-spacing: -0.016em; }
-.bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 0 12px; }
-.seg { position: relative; display: inline-grid; grid-auto-flow: column; padding: 2px; border-radius: 980px; background: rgba(66, 66, 69, 0.72); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
-.seg .thumb { position: absolute; top: 2px; bottom: 2px; left: 0; width: 0; border-radius: 980px; background: #f5f5f7; transition: transform 0.4s var(--ease), width 0.4s var(--ease); }
-.seg button { position: relative; z-index: 1; background: none; border: 0; padding: 8px 16px; font-size: 14px; color: rgba(255, 255, 255, 0.92); letter-spacing: -0.016em; cursor: pointer; white-space: nowrap; border-radius: 980px; transition: color 0.3s; -webkit-tap-highlight-color: transparent; }
-.seg button[aria-pressed="true"] { color: #1d1d1f; }
-.media { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 0; padding: 0; background: rgba(66, 66, 69, 0.72); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: rgba(255, 255, 255, 0.92); display: grid; place-items: center; cursor: pointer; position: relative; transition: background 0.2s, color 0.2s; -webkit-tap-highlight-color: transparent; }
-.media:hover { background: rgba(86, 86, 90, 0.8); }
-.media svg { width: 18px; height: 18px; grid-area: 1 / 1; }
-.media .ring { position: absolute; inset: 0; width: 40px; height: 40px; transform: rotate(-90deg); }
-.media .ring circle { fill: none; stroke: #f5f5f7; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 113.1; }
+/* demo controls */
+.caption { min-height: 1.6em; margin: 24px 16px 12px; font-size: 15px; color: var(--muted); text-align: center; }
+.bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.tabs { position: relative; display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--line); }
+.tabs .thumb { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px; background: rgba(255, 181, 71, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.55), 0 0 20px rgba(255, 170, 70, 0.25); transition: transform 0.45s var(--ease), width 0.45s var(--ease); }
+.tabs button { position: relative; z-index: 1; background: none; border: 0; padding: 9px 15px; font-size: 14px; font-weight: 550; color: var(--muted); cursor: pointer; white-space: nowrap; border-radius: 999px; transition: color 0.25s; -webkit-tap-highlight-color: transparent; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-pressed="true"] { color: var(--sun); }
+.media { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; padding: 0; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); display: grid; place-items: center; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; transition: background 0.2s; }
+.media:hover { background: rgba(255, 255, 255, 0.1); }
+.media svg { width: 17px; height: 17px; grid-area: 1 / 1; }
+.media .ring { position: absolute; inset: 0; width: 44px; height: 44px; transform: rotate(-90deg); }
+.media .ring circle { fill: none; stroke: var(--sun); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 125.7; stroke-dashoffset: 125.7; filter: drop-shadow(0 0 4px rgba(255, 170, 70, 0.7)); }
 .media[data-state="playing"] .i-play, .media[data-state="playing"] .i-replay { display: none; }
 .media[data-state="paused"] .i-pause, .media[data-state="paused"] .i-replay { display: none; }
 .media[data-state="ended"] .i-play, .media[data-state="ended"] .i-pause { display: none; }
-#soundBtn[aria-pressed="false"] .i-on, #soundBtn[aria-pressed="true"] .i-off { display: none; }
-#soundBtn[aria-pressed="true"] { background: #f5f5f7; color: #1d1d1f; }
 
 /* ---------- sections ---------- */
-section.s { padding: clamp(100px, 13vw, 168px) 0; }
-.light { background: var(--white); color: var(--ink); }
-.mist { background: var(--mist); color: var(--ink); }
-.dark { background: var(--black); color: var(--mist); }
-.s-head { font-size: clamp(40px, 5.6vw, 56px); line-height: 1.07; letter-spacing: -0.005em; }
-.s-sub { font-size: clamp(19px, 1.9vw, 21px); line-height: 1.381; letter-spacing: 0.011em; color: var(--gray); margin: 20px 0 0; max-width: 32em; }
-.dark .s-sub { color: var(--gray-on-dark); }
-.center { text-align: center; }
-.center .s-sub { margin-left: auto; margin-right: auto; }
+section.s { position: relative; padding: clamp(96px, 12vw, 150px) 0; }
+.horizon { height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 181, 71, 0.5) 30%, rgba(255, 115, 80, 0.5) 70%, transparent); box-shadow: 0 0 18px rgba(255, 150, 70, 0.4); width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+.s-head { font-size: clamp(40px, 5.2vw, 64px); line-height: 1.02; font-weight: 700; letter-spacing: -0.015em; font-variation-settings: "opsz" 96, "wdth" 90; }
+.s-sub { font-size: clamp(18px, 1.6vw, 21px); color: var(--muted); margin: 22px 0 0; max-width: 32em; }
 
-/* knows your day: a live calendar */
-.day { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-.light-seg { background: #e8e8ed; margin-top: 36px; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.light-seg .thumb { background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }
-.light-seg button, .light-seg button[aria-pressed="true"] { color: var(--ink); }
-.quote { margin: 28px 0 0; font-size: 15px; color: var(--gray); max-width: 26em; letter-spacing: -0.01em; transition: opacity 0.4s; }
-.quote b { color: var(--ink); font-weight: 500; }
-.cal { --row: 46px; background: #fff; border-radius: 28px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 30px 60px -30px rgba(0, 0, 0, 0.22); padding: 26px 22px 18px; }
-.cal-head { display: flex; align-items: baseline; gap: 10px; padding: 0 6px 14px; border-bottom: 0.5px solid #d1d1d6; }
-.cal-head b { font-size: 28px; font-weight: 600; letter-spacing: 0.007em; }
-.cal-head span { font-size: 17px; color: var(--red); font-weight: 600; }
-.allday { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0 10px 54px; border-bottom: 0.5px solid #d1d1d6; min-height: 46px; }
-.chip { font-size: 13px; padding: 4px 10px; border-radius: 7px; font-weight: 500; letter-spacing: -0.01em; }
-.chip.red { background: rgba(255, 59, 48, 0.14); color: #c4291f; }
-.chip.orange { background: rgba(255, 149, 0, 0.16); color: #a65f00; }
+/* your day */
+.day { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.tabs.cal-tabs { margin-top: 34px; }
+.quote { margin: 26px 0 0; font-size: 16px; color: var(--muted); max-width: 27em; transition: opacity 0.4s; }
+.quote b { color: var(--text); font-weight: 550; }
+.cal { --row: 46px; position: relative; background: #17142c; border-radius: 28px; padding: 26px 22px 18px; box-shadow: inset 0 0 0 1px var(--line), 0 40px 80px -40px rgba(0, 0, 0, 0.8); font-family: var(--ios); }
+.cal::before { content: ""; position: absolute; z-index: -1; inset: -60px; border-radius: 50%; background: radial-gradient(closest-side, rgba(157, 140, 255, 0.16), transparent 70%); pointer-events: none; }
+.cal-head { display: flex; align-items: baseline; gap: 10px; padding: 0 6px 14px; border-bottom: 0.5px solid rgba(255, 255, 255, 0.12); }
+.cal-head b { font-size: 28px; font-weight: 600; }
+.cal-head span { font-size: 17px; color: #ff6961; font-weight: 600; }
+.allday { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0 10px 54px; border-bottom: 0.5px solid rgba(255, 255, 255, 0.12); min-height: 46px; }
+.chip { font-size: 13px; padding: 4px 10px; border-radius: 7px; font-weight: 500; }
+.chip.red { background: rgba(255, 105, 97, 0.18); color: #ff8a83; }
+.chip.orange { background: rgba(255, 179, 64, 0.18); color: #ffc46b; }
 .grid { position: relative; height: calc(12 * var(--row)); margin-top: 12px; }
-.hour { position: absolute; left: 0; right: 0; height: 0; border-top: 0.5px solid #e5e5ea; }
-.hour span { position: absolute; left: 0; top: -8px; width: 48px; font-size: 11px; color: var(--gray-2); font-variant-numeric: tabular-nums; letter-spacing: 0; background: #fff; padding-right: 8px; text-align: right; }
-.ev { position: absolute; left: 56px; right: 4px; top: calc((var(--s) - 9) * var(--row) + 1px); height: calc(var(--d) * var(--row) - 3px); border-radius: 8px; padding: 6px 10px; font-size: 13px; line-height: 1.25; overflow: hidden; letter-spacing: -0.01em; }
+.hour { position: absolute; left: 0; right: 0; height: 0; border-top: 0.5px solid rgba(255, 255, 255, 0.08); }
+.hour span { position: absolute; left: 0; top: -8px; width: 48px; font-size: 11px; color: #8a849f; font-variant-numeric: tabular-nums; background: #17142c; padding-right: 8px; text-align: right; }
+.ev { position: absolute; left: 56px; right: 4px; top: calc((var(--s) - 9) * var(--row) + 1px); height: calc(var(--d) * var(--row) - 3px); border-radius: 8px; padding: 6px 10px; font-size: 13px; line-height: 1.25; overflow: hidden; }
 .ev b { display: block; font-weight: 600; font-size: 13px; }
 .ev small { font-size: 12px; opacity: 0.85; }
-.ev.blue { background: #dcebff; color: #0a5bc4; }
-.ev.green { background: #dcf5e3; color: #1d7d36; }
-.ev.orange { background: #ffeed6; color: #9a5c00; }
-.ev.purple { background: #f3e5fc; color: #7a2fa8; }
 .ev.short { display: flex; align-items: center; gap: 8px; padding-top: 0; padding-bottom: 0; white-space: nowrap; }
 .ev.short b { display: inline; }
-.ev.new { opacity: 0; transform: scale(0.96); transform-origin: left center; transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); transition-delay: calc(var(--i) * 0.12s); }
+.ev.blue { background: #1d2c4f; color: #8ec0ff; }
+.ev.green { background: #173826; color: #7ee39a; }
+.ev.orange { background: #3d2a12; color: #ffc46b; }
+.ev.purple { background: #33204a; color: #d6a8ff; }
+.ev.new { opacity: 0; transform: scale(0.96); transform-origin: left center; transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), box-shadow 0.8s; transition-delay: calc(var(--i) * 0.12s); }
 .cal[data-state="after"] .ev.new { opacity: 1; transform: none; }
 
-/* calls once */
-.sweep { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.14; font-weight: 600; letter-spacing: -0.005em; margin: 0; max-width: 17em; }
-.sweep .w { transition: color 0.3s linear; }
-.js .sweep .w { color: #48484a; }
-.js .sweep .w.lit { color: var(--mist); }
-.sweep-note { margin: 44px 0 0; color: var(--gray-on-dark); font-size: 17px; max-width: 38em; }
-.sweep-note code { font: 500 15px var(--mono); color: var(--mist); }
+/* the rules */
+.sweep { font-family: var(--display); font-size: clamp(34px, 4.6vw, 60px); line-height: 1.1; font-weight: 660; letter-spacing: -0.012em; font-variation-settings: "opsz" 96, "wdth" 92; margin: 0; max-width: 16em; }
+.sweep .w { transition: color 0.35s linear, text-shadow 0.35s linear; }
+.js .sweep .w { color: #3b3557; }
+.js .sweep .w.lit { color: var(--text); }
+.js .sweep .w.hot { color: var(--sun); text-shadow: 0 0 28px rgba(255, 170, 70, 0.5); }
+.sweep-note { margin: 44px 0 0; color: var(--muted); max-width: 36em; }
+.sweep-note code { font: 500 0.88em var(--mono); color: var(--text); background: rgba(255, 255, 255, 0.06); padding: 2px 6px; border-radius: 6px; }
 
-/* highlights gallery */
-.gallery { margin-top: 64px; }
-.cards { list-style: none; margin: 0; padding: 0 max(22px, calc((100vw - 980px) / 2)); display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 max(22px, calc((100vw - 980px) / 2)); scrollbar-width: none; overscroll-behavior-x: contain; }
-.cards::-webkit-scrollbar { display: none; }
-.card { flex: 0 0 min(400px, 84vw); height: 520px; scroll-snap-align: start; background: var(--white); border-radius: 28px; padding: 38px 36px 34px; display: flex; flex-direction: column; overflow: hidden; }
-.card h3 { font-size: 28px; line-height: 1.143; letter-spacing: 0.007em; }
-.card p { color: var(--gray); margin: 12px 0 0; font-size: 17px; letter-spacing: -0.022em; }
-.card p b { color: var(--ink); font-weight: 600; }
-.card .vis { margin-top: auto; }
-.gal-ctl { display: flex; justify-content: flex-end; gap: 14px; width: min(980px, calc(100% - 44px)); margin: 28px auto 0; }
-.gal-ctl button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(210, 210, 215, 0.64); color: rgba(0, 0, 0, 0.56); display: grid; place-items: center; cursor: pointer; transition: background 0.2s, opacity 0.2s; }
-.gal-ctl button:hover { background: rgba(223, 223, 227, 0.8); }
-.gal-ctl button:disabled { opacity: 0.42; cursor: default; }
-.gal-ctl svg { width: 16px; height: 16px; }
-
-/* card: latency lanes */
-.lanes { display: grid; grid-template-columns: 64px 1fr; row-gap: 12px; align-items: center; font-size: 13px; color: var(--gray); }
-.lane { position: relative; height: 28px; border-radius: 14px; background: #f5f5f7; overflow: hidden; }
-.lane i { position: absolute; top: 0; bottom: 0; border-radius: 12px; }
-.lane .you { left: 0; width: 58%; background: #0a84ff; }
-.lane .draft { left: 50%; width: 48%; border: 1.5px dashed var(--sun); background: rgba(255, 159, 10, 0.08); }
-.lane .reply { left: 61%; width: 37%; background: var(--sun); }
+/* under the hood */
+.hood { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 72px; align-items: start; }
+.hood-intro { position: sticky; top: 120px; }
+.notes { display: grid; gap: 20px; }
+.note { position: relative; display: grid; grid-template-columns: 1fr 0.9fr; gap: 28px; align-items: center; padding: 30px; border-radius: 24px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02)); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.note h3 { font-size: 24px; line-height: 1.15; font-weight: 680; letter-spacing: -0.02em; font-variation-settings: "opsz" 48, "wdth" 92; }
+.note p { margin: 10px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+.note p b { color: var(--text); font-weight: 600; }
+.lanes { display: grid; grid-template-columns: 58px 1fr; row-gap: 10px; align-items: center; font-size: 12px; color: var(--muted); }
+.lane { position: relative; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.lane i { position: absolute; top: 0; bottom: 0; border-radius: 11px; }
+.lane .you { left: 0; width: 58%; background: var(--lilac); }
+.lane .draft { left: 50%; width: 48%; border: 1.5px dashed var(--sun); background: rgba(255, 181, 71, 0.08); }
+.lane .reply { left: 61%; width: 37%; background: var(--sun); box-shadow: 0 0 16px rgba(255, 170, 70, 0.6); }
 .run .lane .you { animation: you 5s var(--ease-io) infinite; }
 .run .lane .draft { animation: draft 5s linear infinite; }
 .run .lane .reply { animation: reply 5s var(--ease) infinite; }
 @keyframes you { 0% { width: 0; opacity: 1; } 34% { width: 58%; } 90% { width: 58%; opacity: 1; } 100% { width: 58%; opacity: 0; } }
 @keyframes draft { 0%, 27% { opacity: 0; } 31% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes reply { 0%, 35% { width: 0; opacity: 1; } 62% { width: 37%; } 90% { width: 37%; opacity: 1; } 100% { width: 37%; opacity: 0; } }
-.lane-note { grid-column: 2; font-size: 12px; color: var(--gray-2); margin-top: 2px; padding-left: 50%; white-space: nowrap; }
-
-/* card: waveform */
-.scope { position: relative; height: 112px; border-radius: 18px; background: #f5f5f7; overflow: hidden; }
-.scope svg { position: absolute; left: 0; top: 0; height: 100%; width: 200%; }
+.scope { position: relative; height: 96px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); overflow: hidden; }
+.scope svg { position: absolute; left: 0; top: 0; height: 100%; width: 200%; filter: drop-shadow(0 0 6px rgba(255, 170, 70, 0.8)); }
 .run .scope svg { animation: slide 2.4s linear infinite; }
 @keyframes slide { to { transform: translateX(-50%); } }
-.scope-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--gray); margin-top: 12px; }
-.scope-row code { font: 500 13px var(--mono); color: var(--ink); }
-
-/* card: voice failover */
-.chain { display: grid; gap: 10px; }
-.chain div { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 16px; background: #f5f5f7; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; transition: background 0.4s var(--ease), color 0.4s var(--ease); }
-.chain small { font-weight: 400; color: var(--gray); font-size: 13px; transition: color 0.4s; }
-.chain .live { background: var(--ink); color: #fff; }
-.chain .live small { color: rgba(255, 255, 255, 0.72); }
-.chain .down { color: var(--gray-2); }
-.chain .down small { color: #d70015; }
-
-/* card: test runner */
-.term { background: #1d1d1f; border-radius: 18px; padding: 16px 16px 14px; font: 12px/1.75 var(--mono); color: #d1d1d6; height: 236px; overflow: hidden; letter-spacing: 0; }
-.term .ln { display: flex; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.28; transition: opacity 0.25s; }
+.scope-tag { margin-top: 10px; font: 500 12px var(--mono); color: var(--muted); }
+.chain { display: grid; gap: 8px; }
+.chain div { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 14px; font-weight: 600; transition: background 0.4s, box-shadow 0.4s, color 0.4s; }
+.chain small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.chain .live { background: rgba(255, 181, 71, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.5), 0 0 22px rgba(255, 170, 70, 0.22); color: var(--sun); }
+.chain .live small { color: #ffd59a; }
+.chain .down { color: var(--faint); }
+.chain .down small { color: #ff7a72; }
+.term { background: #08070f; border-radius: 16px; padding: 14px 14px 12px; font: 11px/1.8 var(--mono); color: #c9c3df; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.term .ln { display: flex; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.3; transition: opacity 0.25s; }
 .term .ln.ok { opacity: 1; }
-.term .ln i { font-style: normal; color: #30d158; width: 1ch; flex: none; visibility: hidden; }
+.term .ln i { font-style: normal; color: #4be37a; flex: none; visibility: hidden; }
 .term .ln.ok i { visibility: visible; }
-.term .sum { margin-top: 8px; color: #30d158; opacity: 0; transition: opacity 0.3s; }
+.term .sum { margin-top: 6px; color: #4be37a; opacity: 0; transition: opacity 0.3s; text-shadow: 0 0 12px rgba(75, 227, 122, 0.5); }
 .term .sum.on { opacity: 1; }
-
-/* card: only you */
-.only { border-radius: 18px; background: #f5f5f7; overflow: hidden; }
-.only div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; font-size: 15px; letter-spacing: -0.015em; position: relative; }
-.only div + div::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 0.5px; background: #d1d1d6; }
-.only span { color: var(--gray); }
+.only { border-radius: 16px; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.only div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; font-size: 14px; }
+.only div + div { border-top: 1px solid var(--line); }
+.only span { color: var(--muted); }
 .only b { font-weight: 600; }
-.only .no b { color: var(--gray-2); text-decoration: line-through; text-decoration-color: rgba(134, 134, 139, 0.6); }
-.limits { font-size: 13px !important; color: var(--gray); margin: 12px 4px 0 !important; letter-spacing: -0.01em !important; }
-
-/* card: the pipeline */
-.pipe { position: relative; display: grid; gap: 10px; padding-left: 26px; }
-.pipe::before { content: ""; position: absolute; left: 7px; top: 14px; bottom: 14px; width: 2px; border-radius: 1px; background: #e5e5ea; }
-.pipe .dot { position: absolute; left: 3px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgba(255, 159, 10, 0.2); opacity: 0; }
+.only .no b { color: var(--faint); }
+.pipe { position: relative; display: grid; gap: 8px; padding-left: 22px; }
+.pipe::before { content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.1); }
+.pipe .dot { position: absolute; left: 2px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 12px 3px rgba(255, 170, 70, 0.7); opacity: 0; }
 .run .pipe .dot { animation: travel 3.6s var(--ease-io) infinite; }
-@keyframes travel { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(var(--h, 220px)); opacity: 0; } }
-.pipe div { padding: 10px 14px; border-radius: 12px; background: #f5f5f7; font-size: 14px; font-weight: 600; letter-spacing: -0.015em; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.pipe small { font-weight: 400; font-size: 12px; color: var(--gray); white-space: nowrap; }
-.pipe .agent { background: var(--ink); color: #fff; }
-.pipe .agent small { color: rgba(255, 255, 255, 0.72); }
+@keyframes travel { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(var(--h, 200px)); opacity: 0; } }
+.pipe div { padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.pipe small { font-weight: 400; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.pipe .agent { background: rgba(157, 140, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(157, 140, 255, 0.4); }
 
-/* setup */
-.steps { list-style: none; margin: 72px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; counter-reset: s; text-align: left; }
-.steps li { counter-increment: s; padding-top: 20px; border-top: 1px solid #424245; }
-.steps li::before { content: counter(s); display: block; font-size: 14px; font-weight: 600; color: var(--gray-on-dark); margin-bottom: 14px; font-variant-numeric: tabular-nums; }
-.steps h3 { font-size: 21px; letter-spacing: 0.011em; line-height: 1.2; }
-.steps p { color: var(--gray-on-dark); margin: 8px 0 0; font-size: 15px; letter-spacing: -0.01em; }
-.final-ctas { margin-top: 68px; }
+/* setup and the closing sunrise */
+.finale { position: relative; text-align: center; padding: clamp(110px, 13vw, 170px) 0 0; overflow: hidden; }
+.finale .s-head { max-width: 12em; margin: 0 auto; }
+.finale .s-sub { margin-left: auto; margin-right: auto; }
+.steps { list-style: none; margin: 64px auto 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: s; text-align: left; }
+.steps li { counter-increment: s; padding: 24px 22px; border-radius: 20px; background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--line); }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 181, 71, 0.14); color: var(--sun); font-weight: 700; font-size: 14px; margin-bottom: 16px; box-shadow: 0 0 16px rgba(255, 170, 70, 0.25); }
+.steps h3 { font-size: 19px; font-weight: 650; letter-spacing: -0.015em; font-variation-settings: "opsz" 32; }
+.steps p { color: var(--muted); margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
+.finale .ctas { justify-content: center; margin-top: 56px; }
+.dawn { position: relative; height: 340px; margin-top: 40px; pointer-events: none; }
+.dawn::before { content: ""; position: absolute; left: 50%; bottom: -380px; width: 1100px; height: 760px; margin-left: -550px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 200, 120, 0.9), rgba(255, 140, 80, 0.55) 30%, rgba(255, 100, 90, 0.22) 55%, transparent 72%); }
+.dawn::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 220, 170, 0.9), transparent); box-shadow: 0 0 30px rgba(255, 180, 100, 0.8); }
 
-footer { background: var(--mist); color: var(--gray); font-size: 12px; line-height: 1.5; letter-spacing: -0.01em; padding: 0 0 36px; }
-.crumbs { display: flex; align-items: center; gap: 10px; padding: 16px 0 14px; border-bottom: 1px solid var(--hair); color: var(--ink); }
-.crumbs svg { width: 16px; height: 16px; border-radius: 4px; }
-.crumbs svg.chev { width: 9px; height: 9px; color: var(--gray-2); border-radius: 0; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; padding-top: 16px; }
-.foot p { margin: 0; max-width: 60em; }
-.foot a { color: #424245; text-decoration: none; margin-left: 14px; }
-.foot a:hover { text-decoration: underline; }
+footer { position: relative; background: #1a0f1e; color: var(--muted); font-size: 14px; padding: 34px 0 44px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px; }
+footer p { margin: 0; }
+footer a { color: var(--text); text-decoration: none; margin-left: 18px; }
+footer a:hover { color: var(--sun); }
+footer .brand { font-size: 18px; margin: 0 0 6px; }
+footer .brand svg { width: 24px; height: 24px; }
 
 /* ---------- responsive ---------- */
-@media (max-width: 1068px) {
+@media (max-width: 1024px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 24px; }
+  .hero-copy { text-align: center; }
+  .hero-copy .lede { margin-left: auto; margin-right: auto; }
+  .hero-copy .ctas, .hero-copy .stack { justify-content: center; }
   .day { grid-template-columns: 1fr; gap: 48px; }
+  .hood { grid-template-columns: 1fr; gap: 40px; }
+  .hood-intro { position: static; }
   .steps { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 734px) {
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .nav .wrap { height: 60px; }
   .nav-links { display: none; }
-  .hero { padding-top: 48px; }
-  .hero-name { font-size: 24px; }
-  .demo { margin-top: 44px; padding-bottom: 56px; }
-  .spill { width: 560px; height: 560px; margin-left: -280px; }
-  .seg button { padding: 8px 12px; font-size: 13px; }
-  .seg-wrap { order: -1; flex-basis: 100%; display: flex; justify-content: center; margin-bottom: 4px; }
+  .star .label-long { display: none; }
+  .ctas { gap: 10px; }
+  .btn { padding: 13px 18px; font-size: 16px; gap: 8px; }
+  .stack { gap: 6px 16px; font-size: 13px; margin-top: 30px; }
+  .hero { padding-top: 36px; }
+  .sun-glow { width: 600px; height: 600px; margin: -300px 0 0 -300px; }
+  .rings i { left: -150px; top: -150px; width: 300px; height: 300px; }
+  .tabs button { padding: 9px 11px; font-size: 13px; }
+  .bar .tabs-wrap { flex-basis: 100%; display: flex; justify-content: center; order: -1; margin-bottom: 4px; }
   .cal { --row: 40px; padding: 22px 14px 14px; border-radius: 24px; }
   .allday { padding-left: 50px; }
   .ev { left: 54px; }
-  .card { height: 500px; padding: 32px 26px 28px; border-radius: 24px; }
-  .card h3 { font-size: 24px; }
-  .gal-ctl { justify-content: center; }
-  .steps { grid-template-columns: 1fr; gap: 28px; margin-top: 52px; }
-  .foot a { margin: 0 14px 0 0; }
+  .note { grid-template-columns: 1fr; padding: 24px; gap: 22px; }
+  .steps { grid-template-columns: 1fr; }
+  .dawn { height: 240px; }
+  .dawn::before { width: 760px; height: 560px; margin-left: -380px; bottom: -300px; }
+  footer a { margin: 0 18px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .iphone, .notif, .bubble { animation: none; }
-  .ringing .accept::before, .speaking .wave i { animation: none; }
-  .layer, .layer.on, .wall *, .ridge *, .spill { transition: none !important; }
+  .ringing .accept::before, .speaking .wave i, .ringing .sun-glow, .ringing .rings i { animation: none; }
+  .layer, .layer.on, .wall *, .ridge *, .sun-glow { transition: none !important; }
   .run .lane i, .run .scope svg, .run .pipe .dot { animation: none !important; }
 }
 </style>
 </head>
 <body>
 
-<header class="nav">
+<header class="nav" id="nav">
   <div class="wrap">
-    <a class="nav-title" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#1c1c1e"/><circle cx="16" cy="20" r="8" fill="#FF9F0A"/><rect x="0" y="21" width="32" height="11" fill="#1c1c1e"/><rect x="5" y="21" width="22" height="2" rx="1" fill="#f5f5f7"/></svg>Ringrise</a>
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="19" r="9" fill="#FFB547"/><circle cx="16" cy="19" r="13.5" fill="none" stroke="#FFB547" stroke-opacity="0.35" stroke-width="1.5"/><rect x="0" y="20" width="32" height="12" fill="#0c0a1d"/><rect x="3" y="20" width="26" height="2" rx="1" fill="#f3eeff"/></svg>Ringrise</a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#day">Your day</a>
-      <a href="#rules">The rules</a>
-      <a href="#built">How it's built</a>
+      <a href="#day">How it works</a>
+      <a href="#hood">Under the hood</a>
       <a href="#setup">Setup</a>
     </nav>
-    <a class="pill" href="https://github.com/AvyaktKota/ringrise">Get the code</a>
+    <a class="star" href="https://github.com/AvyaktKota/ringrise"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .9l2.1 4.4 4.8.6-3.5 3.3.9 4.8L8 11.7 3.7 14l.9-4.8L1.1 5.9l4.8-.6z"/></svg><span>Star<span class="label-long"> on GitHub</span></span></a>
   </div>
 </header>
 
 <main>
 <section class="hero">
   <div class="wrap">
-    <p class="hero-name">Ringrise</p>
-    <h1>Good morning.<br>It's for you.</h1>
-    <p class="hero-sub">An AI that <b>calls you every morning</b>, reads you your day, and plans it with you.</p>
-    <div class="ctas">
-      <a class="btn" href="https://github.com/AvyaktKota/ringrise"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a>
-      <a class="more" href="#demo">Watch a morning</a>
-    </div>
-    <p class="price">Free and open source. About $2 a month to run.</p>
-  </div>
-
-  <div class="demo" id="demo">
-    <div class="spill" id="spill" aria-hidden="true"></div>
-    <div class="iphone" id="phone">
-      <span class="hw action" aria-hidden="true"></span><span class="hw up" aria-hidden="true"></span><span class="hw down" aria-hidden="true"></span><span class="hw side" aria-hidden="true"></span>
-      <div class="screen" id="screen">
-        <div class="wall" aria-hidden="true">
-          <div class="sky"></div><div class="sky-day"></div><div class="sun"></div>
-          <svg class="ridge" viewBox="0 0 390 845" preserveAspectRatio="none"><path class="far" d="M0 560 C40 540 80 548 120 528 C160 508 196 522 236 498 C276 476 320 494 352 476 C366 470 380 472 390 468 L390 845 L0 845 Z"/><path class="near" d="M0 646 C56 618 108 606 156 580 C196 558 226 532 262 512 C294 494 324 504 352 524 C368 535 380 540 390 542 L390 845 L0 845 Z"/></svg>
-        </div>
-        <div class="island" id="island" aria-hidden="true">
-          <span class="lead"><svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8" fill="#FF9F0A"/><rect x="0" y="20" width="32" height="12" fill="#000"/><rect x="6" y="20" width="20" height="2" rx="1" fill="#fff"/></svg></span>
-          <span class="trail" id="islandText"></span>
-        </div>
-        <div class="status" aria-hidden="true">
-          <span class="status-time" id="statusTime">7:59</span>
-          <span class="icons">
-            <svg viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-            <svg viewBox="0 0 16 13" fill="#fff"><path d="M8 2.4c2.3 0 4.4.9 6 2.4l1.3-1.4A10.2 10.2 0 0 0 8 .4 10.2 10.2 0 0 0 .7 3.4L2 4.8a8.3 8.3 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.4l1.4-1.4A6.7 6.7 0 0 0 8 4a6.7 6.7 0 0 0-4.8 2l1.4 1.4C5.5 6.5 6.7 6 8 6zm0 3.4L6.3 11.1 8 12.8l1.7-1.7L8 9.4z"/></svg>
-            <svg class="batt" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity="0.45"/><rect x="2.2" y="2.2" width="17" height="8.6" rx="2.2" fill="#fff"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="#fff" fill-opacity="0.45"/></svg>
-          </span>
-        </div>
-
-        <div class="layer on" id="lock" aria-hidden="true">
-          <div class="lock-date">Monday, December 7</div>
-          <div class="lock-clock" id="lockClock">7:59</div>
-          <div class="notifs" id="notifs"></div>
-          <div class="lock-btns">
-            <span><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 2h8l-1 5H9L8 2zm1 6h6v13a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V8zm3 3a1 1 0 0 0-1 1v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-1-1z"/></svg></span>
-            <span><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></span>
-          </div>
-        </div>
-
-        <div class="layer" id="incoming">
-          <div class="veil"></div>
-          <div class="in-head"><div class="who">Claude</div><div class="sub">Ringrise</div></div>
-          <div class="in-row small" aria-hidden="true">
-            <span class="mini"><svg viewBox="0 0 24 24" fill="#fff"><path d="M22 5.72l-4.6-3.86-1.29 1.53 4.6 3.86L22 5.72zM7.88 3.39 6.6 1.86 2 5.71l1.29 1.53 4.59-3.85zM12.5 8H11v6l4.75 2.85.75-1.23-4-2.37V8zM12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 16a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>Remind Me</span>
-            <span class="mini"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6.1-.2 1.5-.9 2.8-2 3.9 2 0 3.9-.7 5.3-1.8 1 .3 2.1.4 3.3.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>Message</span>
-          </div>
-          <div class="in-row big">
-            <button class="round decline" id="declineBtn" type="button" aria-label="Decline the call"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></span>Decline</button>
-            <button class="round accept" id="acceptBtn" type="button" aria-label="Accept the call"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></span>Accept</button>
-          </div>
-        </div>
-
-        <div class="layer" id="incall">
-          <div class="veil deep"></div>
-          <div class="call-head"><div class="who">Claude</div><div class="timer"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="timer">0:00</span></div></div>
-          <div class="captions" id="captions" role="log" aria-live="polite" aria-label="Live transcript"><div class="spacer"></div></div>
-          <div class="controls">
-            <button class="ctl" id="speakerBtn" type="button" aria-pressed="false" aria-label="Speaker: hear the call"><span class="disc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></span>Speaker</button>
-            <span class="ctl dim" aria-hidden="true"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></span>FaceTime</span>
-            <span class="ctl" aria-hidden="true"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3 3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg></span>Mute</span>
-            <span class="ctl" aria-hidden="true"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>More</span>
-            <button class="ctl end" id="endBtn" type="button" aria-label="End the call"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></span>End</button>
-            <span class="ctl" aria-hidden="true"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="6" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="18" cy="5" r="1.8"/><circle cx="6" cy="11" r="1.8"/><circle cx="12" cy="11" r="1.8"/><circle cx="18" cy="11" r="1.8"/><circle cx="6" cy="17" r="1.8"/><circle cx="12" cy="17" r="1.8"/><circle cx="18" cy="17" r="1.8"/><circle cx="12" cy="22" r="1.6"/></svg></span>Keypad</span>
-          </div>
-        </div>
-        <div class="home" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <h1>Wake up to a <span class="warm">call</span>, not an alarm.</h1>
+      <p class="lede">Ringrise is an open-source AI that <b>phones you every morning</b>, tells you what's on today, and puts your plan on the calendar. It runs for about $2 a month.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/AvyaktKota/ringrise"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Get the code</a>
+        <a class="btn ghost" href="#day">See how it works</a>
       </div>
+      <p class="stack">Built on <span>LiveKit</span><span>Telnyx</span><span>Deepgram</span><span>Claude</span></p>
     </div>
 
-    <p class="caption" id="caption" aria-live="polite">It's 7:59.</p>
-    <div class="bar">
-      <button class="media" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound off">
-        <svg class="i-off" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.1-1.1-2.7 2.7-2.7-2.7-1.1 1.1 2.7 2.7-2.7 2.7 1.1 1.1 2.7-2.7 2.7 2.7 1.1-1.1z"/></svg>
-        <svg class="i-on" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-      </button>
-      <div class="seg-wrap">
-        <div class="seg" id="seg" role="group" aria-label="Choose how the morning goes">
-          <span class="thumb" aria-hidden="true"></span>
-          <button type="button" data-s="answer" aria-pressed="true">Answer</button>
-          <button type="button" data-s="callback" aria-pressed="false">Call me back</button>
-          <button type="button" data-s="decline" aria-pressed="false">Decline</button>
-          <button type="button" data-s="sleep" aria-pressed="false">Sleep in</button>
+    <div class="stage" id="demo">
+      <div class="sun-glow" id="glow" aria-hidden="true"></div>
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="iphone" id="phone">
+        <span class="hw action" aria-hidden="true"></span><span class="hw up" aria-hidden="true"></span><span class="hw down" aria-hidden="true"></span><span class="hw side" aria-hidden="true"></span>
+        <div class="screen" id="screen">
+          <div class="wall" aria-hidden="true">
+            <div class="sky"></div><div class="sky-day"></div><div class="sun"></div>
+            <svg class="ridge" viewBox="0 0 390 845" preserveAspectRatio="none"><path class="far" d="M0 560 C40 540 80 548 120 528 C160 508 196 522 236 498 C276 476 320 494 352 476 C366 470 380 472 390 468 L390 845 L0 845 Z"/><path class="near" d="M0 646 C56 618 108 606 156 580 C196 558 226 532 262 512 C294 494 324 504 352 524 C368 535 380 540 390 542 L390 845 L0 845 Z"/></svg>
+          </div>
+          <div class="island" id="island" aria-hidden="true">
+            <span class="lead"><svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8" fill="#FFB547"/><rect x="0" y="20" width="32" height="12" fill="#000"/><rect x="6" y="20" width="20" height="2" rx="1" fill="#fff"/></svg></span>
+            <span class="trail" id="islandText"></span>
+          </div>
+          <div class="status" aria-hidden="true">
+            <span class="status-time" id="statusTime">7:59</span>
+            <span class="icons">
+              <svg viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg viewBox="0 0 16 13" fill="#fff"><path d="M8 2.4c2.3 0 4.4.9 6 2.4l1.3-1.4A10.2 10.2 0 0 0 8 .4 10.2 10.2 0 0 0 .7 3.4L2 4.8a8.3 8.3 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.4l1.4-1.4A6.7 6.7 0 0 0 8 4a6.7 6.7 0 0 0-4.8 2l1.4 1.4C5.5 6.5 6.7 6 8 6zm0 3.4L6.3 11.1 8 12.8l1.7-1.7L8 9.4z"/></svg>
+              <svg class="batt" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity="0.45"/><rect x="2.2" y="2.2" width="17" height="8.6" rx="2.2" fill="#fff"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="#fff" fill-opacity="0.45"/></svg>
+            </span>
+          </div>
+
+          <div class="layer on" id="lock" aria-hidden="true">
+            <div class="lock-date">Monday, December 7</div>
+            <div class="lock-clock" id="lockClock">7:59</div>
+            <div class="notifs" id="notifs"></div>
+            <div class="lock-btns">
+              <span><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 2h8l-1 5H9L8 2zm1 6h6v13a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V8zm3 3a1 1 0 0 0-1 1v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-1-1z"/></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></span>
+            </div>
+          </div>
+
+          <div class="layer" id="incoming">
+            <div class="veil"></div>
+            <div class="in-head"><div class="who">Claude</div><div class="sub">Ringrise</div></div>
+            <div class="in-row small" aria-hidden="true">
+              <span class="mini"><svg viewBox="0 0 24 24" fill="#fff"><path d="M22 5.72l-4.6-3.86-1.29 1.53 4.6 3.86L22 5.72zM7.88 3.39 6.6 1.86 2 5.71l1.29 1.53 4.59-3.85zM12.5 8H11v6l4.75 2.85.75-1.23-4-2.37V8zM12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 16a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>Remind Me</span>
+              <span class="mini"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6.1-.2 1.5-.9 2.8-2 3.9 2 0 3.9-.7 5.3-1.8 1 .3 2.1.4 3.3.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>Message</span>
+            </div>
+            <div class="in-row big">
+              <button class="round decline" id="declineBtn" type="button" aria-label="Decline the call"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></span>Decline</button>
+              <button class="round accept" id="acceptBtn" type="button" aria-label="Accept the call"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></span>Accept</button>
+            </div>
+          </div>
+
+          <div class="layer" id="incall">
+            <div class="veil deep"></div>
+            <div class="call-head"><div class="who">Claude</div><div class="timer"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="timer">0:00</span></div></div>
+            <div class="captions" id="captions" role="log" aria-live="polite" aria-label="Live transcript"><div class="spacer"></div></div>
+            <div class="controls" aria-hidden="true">
+              <span class="ctl"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></span>Speaker</span>
+              <span class="ctl dim"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></span>FaceTime</span>
+              <span class="ctl"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3 3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg></span>Mute</span>
+              <span class="ctl"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>More</span>
+              <span class="ctl end" id="endBtn"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></span>End</span>
+              <span class="ctl"><span class="disc"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="6" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="18" cy="5" r="1.8"/><circle cx="6" cy="11" r="1.8"/><circle cx="12" cy="11" r="1.8"/><circle cx="18" cy="11" r="1.8"/><circle cx="6" cy="17" r="1.8"/><circle cx="12" cy="17" r="1.8"/><circle cx="18" cy="17" r="1.8"/><circle cx="12" cy="22" r="1.6"/></svg></span>Keypad</span>
+            </div>
+          </div>
+          <div class="home" aria-hidden="true"></div>
         </div>
       </div>
-      <button class="media" id="playBtn" type="button" data-state="playing" aria-label="Pause the demo">
-        <svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" id="ringCircle"/></svg>
-        <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg>
-        <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>
-        <svg class="i-replay" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2L7.5 6.5 12 11V7.5a5.5 5.5 0 1 1-5.5 5.5H4a8 8 0 1 0 8-8z"/></svg>
-      </button>
+
+      <p class="caption" id="caption" aria-live="polite">It's 7:59.</p>
+      <div class="bar">
+        <div class="tabs-wrap">
+          <div class="tabs" id="tabs" role="group" aria-label="Choose how the morning goes">
+            <span class="thumb" aria-hidden="true"></span>
+            <button type="button" data-s="answer" aria-pressed="true">Answer</button>
+            <button type="button" data-s="callback" aria-pressed="false">Call me back</button>
+            <button type="button" data-s="decline" aria-pressed="false">Decline</button>
+            <button type="button" data-s="sleep" aria-pressed="false">Sleep in</button>
+          </div>
+        </div>
+        <button class="media" id="playBtn" type="button" data-state="playing" aria-label="Pause the demo">
+          <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" id="ringCircle"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>
+          <svg class="i-replay" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2L7.5 6.5 12 11V7.5a5.5 5.5 0 1 1-5.5 5.5H4a8 8 0 1 0 8-8z"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="s light" id="day">
+<div class="horizon" aria-hidden="true"></div>
+
+<section class="s" id="day">
   <div class="wrap day">
-    <div class="day-copy">
+    <div>
       <h2 class="s-head">It already knows your day.</h2>
       <p class="s-sub">Before you're awake, it reads your calendar and inbox. After the call, your plan is on your calendar, meals included.</p>
-      <div class="seg light-seg" id="calSeg" role="group" aria-label="Show the calendar">
+      <div class="tabs cal-tabs" id="calTabs" role="group" aria-label="Show the calendar">
         <span class="thumb" aria-hidden="true"></span>
         <button type="button" data-c="before" aria-pressed="true">Before the call</button>
         <button type="button" data-c="after" aria-pressed="false">After the call</button>
       </div>
-      <p class="quote" id="calQuote">From one sentence on the phone: <b>“Gym after lab, then the library to finish the problem set.”</b></p>
+      <p class="quote" id="calQuote">All from one sentence on the phone: <b>“Gym after lab, then the library to finish the problem set.”</b></p>
     </div>
     <div class="cal" id="cal" data-state="before" role="img" aria-label="Monday's calendar. Before the call: Chem 101 at 9:30 and Chem lab at 2:00, with problem set 7 due tonight. After the call: lunch at 12:30, gym at 3:00, library at 4:15 and dinner at 7:00 are added.">
       <div class="cal-head"><b>Monday</b><span>December 7</span></div>
@@ -533,127 +541,122 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
   </div>
 </section>
 
-<section class="s dark" id="rules">
+<section class="s" id="rules">
   <div class="wrap">
     <p class="sweep" data-sweep>It calls once. Say “call me back,” and it calls again in an hour. Don't pick up, and it tries every ten minutes. Miss three, and it's quiet until tomorrow.</p>
     <p class="sweep-note">Hang up or decline and it's done for the day too. Every number lives in <code>config.toml</code>, and every rule is covered by tests.</p>
   </div>
 </section>
 
-<section class="s mist" id="built">
-  <div class="wrap">
-    <h2 class="s-head">Built for a real phone line.</h2>
-    <p class="s-sub">A voice agent that works in a browser is easy. One that sounds right over a carrier at 8 AM took most of the work.</p>
-  </div>
-  <div class="gallery">
-    <ul class="cards" id="cards">
-      <li class="card">
-        <h3>Answers before the pause gets awkward.</h3>
-        <p>Speech recognition decides when you've stopped talking, and a reply starts drafting on an early guess. Removing answering-machine detection alone cut <b>about 11 seconds</b> of dead air.</p>
-        <div class="vis">
-          <div class="lanes" role="img" aria-label="Timeline: your speech, a draft reply that starts on an early guess, and the spoken reply starting as you stop.">
-            <span>You</span><div class="lane"><i class="you"></i></div>
-            <span>Draft</span><div class="lane"><i class="draft"></i></div>
-            <span>Ringrise</span><div class="lane"><i class="reply"></i></div>
-            <span class="lane-note">early guess</span>
-          </div>
+<section class="s" id="hood">
+  <div class="wrap hood">
+    <div class="hood-intro">
+      <h2 class="s-head">Built for a real phone line.</h2>
+      <p class="s-sub">A voice agent that works in a browser is easy. One that sounds right over a carrier at 8 AM took most of the work.</p>
+    </div>
+    <div class="notes" id="notes">
+      <article class="note">
+        <div>
+          <h3>Answers before the pause gets awkward</h3>
+          <p>Speech recognition decides when you've stopped talking, and a reply starts drafting on an early guess. Removing answering-machine detection cut <b>about 11 seconds</b> of dead air.</p>
         </div>
-      </li>
-      <li class="card">
-        <h3>Clear on any carrier.</h3>
-        <p>It sounded smooth in the browser and stuttered on the phone. The cause was the audio format on the phone line, and pinning it fixed it.</p>
-        <div class="vis">
-          <div class="scope" aria-hidden="true">
-            <svg viewBox="0 0 800 96" preserveAspectRatio="none"><path d="M0 48 C25 18 50 18 75 48 S125 78 150 48 S200 18 225 48 S275 78 300 48 S350 18 375 48 S425 78 450 48 S500 18 525 48 S575 78 600 48 S650 18 675 48 S725 78 750 48 S800 18 800 48" fill="none" stroke="#ff9f0a" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
-          </div>
-          <div class="scope-row"><span>Phone line audio</span><code>G.711 μ-law</code></div>
+        <div class="lanes" role="img" aria-label="Timeline: your speech, a draft reply on an early guess, and the reply starting as you stop.">
+          <span>You</span><div class="lane"><i class="you"></i></div>
+          <span>Draft</span><div class="lane"><i class="draft"></i></div>
+          <span>Ringrise</span><div class="lane"><i class="reply"></i></div>
         </div>
-      </li>
-      <li class="card">
-        <h3>Never goes silent.</h3>
-        <p>If the main voice fails mid-call, the next one picks up the sentence. You hear a slightly different voice, not dead air.</p>
-        <div class="vis chain" id="chain">
+      </article>
+      <article class="note">
+        <div>
+          <h3>Clear on any carrier</h3>
+          <p>It sounded smooth in the browser and stuttered on the phone. The cause was the audio format on the phone line, and pinning it fixed it.</p>
+        </div>
+        <div>
+          <div class="scope" aria-hidden="true"><svg viewBox="0 0 800 96" preserveAspectRatio="none"><path d="M0 48 C25 18 50 18 75 48 S125 78 150 48 S200 18 225 48 S275 78 300 48 S350 18 375 48 S425 78 450 48 S500 18 525 48 S575 78 600 48 S650 18 675 48 S725 78 750 48 S800 18 800 48" fill="none" stroke="#ffb547" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>
+          <p class="scope-tag">G.711 μ-law (PCMU)</p>
+        </div>
+      </article>
+      <article class="note">
+        <div>
+          <h3>Never goes silent</h3>
+          <p>If the main voice fails mid-call, the next one picks up the sentence. You hear a slightly different voice, not dead air.</p>
+        </div>
+        <div class="chain" id="chain">
           <div class="live">ElevenLabs <small>speaking</small></div>
           <div>Inworld <small>standing by</small></div>
           <div>Deepgram Aura <small>standing by</small></div>
         </div>
-      </li>
-      <li class="card">
-        <h3>Tested like it matters.</h3>
-        <p>Whole mornings replay against a fake LiveKit and a fake clock, including the bug that once called every three minutes.</p>
-        <div class="vis">
-          <div class="term" id="term" role="img" aria-label="Test results: 21 passed">
-            <div class="ln"><i>✓</i>test_awake_on_first_call_means_one_call</div>
-            <div class="ln"><i>✓</i>test_never_picks_up_stops_after_three_calls</div>
-            <div class="ln"><i>✓</i>test_call_me_back_waits_an_hour</div>
-            <div class="ln"><i>✓</i>test_done_outcomes_end_the_day</div>
-            <div class="ln"><i>✓</i>test_stale_failed_file_mid_call_does_not_redial</div>
-            <div class="ln"><i>✓</i>test_daily_cap_counts_earlier_runs</div>
-            <div class="ln"><i>✓</i>test_late_backup_does_not_call</div>
-            <div class="ln"><i>✓</i>test_agent_crash_is_a_failed_call_not_a_hang</div>
-            <div class="sum">21 passed</div>
-          </div>
+      </article>
+      <article class="note">
+        <div>
+          <h3>Tested like it matters</h3>
+          <p>Whole mornings replay against a fake LiveKit and a fake clock, including the bug that once called every three minutes.</p>
         </div>
-      </li>
-      <li class="card">
-        <h3>Only ever calls you.</h3>
-        <p>It dials one number and answers one number. During a call, it can only take notes.</p>
-        <div class="vis">
-          <div class="only">
-            <div><span>Calls</span><b>Your phone</b></div>
-            <div><span>Answers</span><b>Your phone</b></div>
-            <div class="no"><span>Anyone else</span><b>Ignored</b></div>
-          </div>
-          <p class="limits">Calls end at 10 minutes, it never makes more than three wake calls a day, and spending has a daily cap.</p>
+        <div class="term" id="term" role="img" aria-label="Test results: 21 passed">
+          <div class="ln"><i>✓</i>never_picks_up_stops_after_three_calls</div>
+          <div class="ln"><i>✓</i>call_me_back_waits_an_hour</div>
+          <div class="ln"><i>✓</i>done_outcomes_end_the_day</div>
+          <div class="ln"><i>✓</i>stale_failed_file_mid_call_does_not_redial</div>
+          <div class="ln"><i>✓</i>daily_cap_counts_earlier_runs</div>
+          <div class="ln"><i>✓</i>agent_crash_is_a_failed_call_not_a_hang</div>
+          <div class="sum">21 passed</div>
         </div>
-      </li>
-      <li class="card">
-        <h3>Nothing to keep running.</h3>
-        <p>GitHub Actions dials, your private repo is the database, and LiveKit Cloud hosts the agent. About $2 a month.</p>
-        <div class="vis">
-          <div class="pipe" id="pipe">
-            <span class="dot" aria-hidden="true"></span>
-            <div>cron-job.org <small>8:00 trigger</small></div>
-            <div>GitHub Actions <small>dial.py</small></div>
-            <div class="agent">LiveKit agent <small>Deepgram, Claude, ElevenLabs</small></div>
-            <div>Telnyx <small>your number</small></div>
-            <div>Your phone <small>rings</small></div>
-          </div>
+      </article>
+      <article class="note">
+        <div>
+          <h3>Only ever calls you</h3>
+          <p>It dials one number and answers one number. Calls end at 10 minutes, and it never makes more than three wake calls a day.</p>
         </div>
-      </li>
-    </ul>
-    <div class="gal-ctl">
-      <button type="button" id="prevCard" aria-label="Previous"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
-      <button type="button" id="nextCard" aria-label="Next"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
+        <div class="only">
+          <div><span>Calls</span><b>Your phone</b></div>
+          <div><span>Answers</span><b>Your phone</b></div>
+          <div class="no"><span>Anyone else</span><b>Ignored</b></div>
+        </div>
+      </article>
+      <article class="note">
+        <div>
+          <h3>Nothing to keep running</h3>
+          <p>GitHub Actions dials, your private repo is the database, and LiveKit Cloud hosts the agent. About $2 a month.</p>
+        </div>
+        <div class="pipe" id="pipe">
+          <span class="dot" aria-hidden="true"></span>
+          <div>cron-job.org <small>8:00</small></div>
+          <div>GitHub Actions <small>dial.py</small></div>
+          <div class="agent">LiveKit agent <small>Claude</small></div>
+          <div>Telnyx <small>your number</small></div>
+          <div>Your phone <small>rings</small></div>
+        </div>
+      </article>
     </div>
   </div>
 </section>
 
-<section class="s dark center" id="setup">
+<section class="finale" id="setup">
   <div class="wrap">
-    <h2 class="s-head">Make it yours in an afternoon.</h2>
+    <h2 class="s-head">Your first call is an afternoon away.</h2>
     <p class="s-sub">You need a phone to be called on, a GitHub account, and about two hours. After that, it runs on its own.</p>
     <ol class="steps">
-      <li><h3>Copy the template</h3><p>Make your own private repo, then add your name, time zone and the places you'll mention.</p></li>
+      <li><h3>Copy the template</h3><p>Make your own private repo and add your name, time zone and the places you'll mention.</p></li>
       <li><h3>Add your keys</h3><p>LiveKit, Deepgram and Anthropic, plus ElevenLabs if you like its voices. They stay in GitHub secrets.</p></li>
       <li><h3>Get a number</h3><p>A Telnyx number costs about a dollar a month. Save it as a contact so it rings through silent mode.</p></li>
       <li><h3>Take a test call</h3><p>Run two workflows, then Test call. Your phone rings within a minute or two.</p></li>
     </ol>
-    <div class="ctas final-ctas">
-      <a class="btn" href="https://github.com/AvyaktKota/ringrise">View on GitHub</a>
-      <a class="more" href="https://github.com/AvyaktKota/ringrise/blob/main/docs/setup.md">Read the setup guide</a>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/AvyaktKota/ringrise"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .9l2.1 4.4 4.8.6-3.5 3.3.9 4.8L8 11.7 3.7 14l.9-4.8L1.1 5.9l4.8-.6z"/></svg>Star it on GitHub</a>
+      <a class="btn ghost" href="https://github.com/AvyaktKota/ringrise/blob/main/docs/setup.md">Read the setup guide</a>
     </div>
   </div>
+  <div class="dawn" aria-hidden="true"></div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <div class="crumbs"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#1d1d1f"/><circle cx="16" cy="20" r="8" fill="#FF9F0A"/><rect x="0" y="21" width="32" height="11" fill="#1d1d1f"/><rect x="5" y="21" width="22" height="2" rx="1" fill="#f5f5f7"/></svg><svg class="chev" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m3 1 3.5 3.5L3 8"/></svg>Ringrise</div>
-    <div class="foot">
-      <p>Free and open source under the MIT license. Ringrise uses the Claude API and isn't affiliated with Anthropic. The demo voices were generated with ElevenLabs.</p>
-      <p>Built by Pradyun Kotcherelakota<a href="https://pradyun.vercel.app/">Portfolio</a><a href="https://github.com/AvyaktKota">GitHub</a><a href="https://www.linkedin.com/in/pradyunk">LinkedIn</a></p>
+    <div>
+      <a class="brand" href="./" style="margin:0 0 6px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="19" r="9" fill="#FFB547"/><rect x="0" y="20" width="32" height="12" fill="#1a0f1e"/><rect x="3" y="20" width="26" height="2" rx="1" fill="#f3eeff"/></svg>Ringrise</a>
+      <p>Open source under the MIT license. Uses the Claude API; not affiliated with Anthropic.</p>
     </div>
+    <p>Built by Pradyun Kotcherelakota<a href="https://pradyun.vercel.app/">Portfolio</a><a href="https://github.com/AvyaktKota">GitHub</a><a href="https://www.linkedin.com/in/pradyunk">LinkedIn</a></p>
   </div>
 </footer>
 
@@ -664,17 +667,24 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
 
+  /* nav border once you scroll */
+  const nav = $("nav");
+  const onScrollNav = () => nav.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScrollNav, { passive: true });
+  onScrollNav();
+
   /* =========================================================
-     Live demo
+     The live demo
      ========================================================= */
-  const demo = $("demo"), phone = $("phone"), screen = $("screen");
+  const demo = $("demo"), phone = $("phone"), screen = $("screen"), glow = $("glow");
   const layers = { lock: $("lock"), incoming: $("incoming"), incall: $("incall") };
   const captions = $("captions"), timerEl = $("timer"), caption = $("caption");
   const lockClock = $("lockClock"), statusTime = $("statusTime"), notifs = $("notifs");
-  const island = $("island"), islandText = $("islandText"), spill = $("spill");
+  const island = $("island"), islandText = $("islandText");
   const acceptBtn = $("acceptBtn"), declineBtn = $("declineBtn"), endBtn = $("endBtn");
-  const speakerBtn = $("speakerBtn"), soundBtn = $("soundBtn"), playBtn = $("playBtn"), ring = $("ringCircle");
-  const seg = $("seg"), segButtons = [...seg.querySelectorAll("button")];
+  const playBtn = $("playBtn"), ring = $("ringCircle");
+  const tabs = $("tabs"), tabButtons = [...tabs.querySelectorAll("button")];
+  const RING_LEN = 125.7;
 
   const LINES = {
     "you-hello": ["you", "Hello?"],
@@ -725,51 +735,26 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
     ],
   };
 
-  /* audio: the agent's real voice, with word timings */
-  const AUDIO = { timings: null, ok: false };
-  const player = new Audio();
-  player.preload = "auto";
-  fetch("assets/audio/timings.json").then((r) => (r.ok ? r.json() : null)).then((t) => {
-    if (t) { AUDIO.timings = t; AUDIO.ok = true; }
-  }).catch(() => {});
-  const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
-  let soundOn = false;
-
-  function setSound(on, fromGesture) {
-    soundOn = on && (AUDIO.ok || !!synth);
-    if (soundOn && fromGesture && AUDIO.ok && (player.paused || !player.src)) {
-      const was = player.src;
-      if (!was) { player.src = "assets/audio/silence.mp3"; const p = player.play(); if (p) p.catch(() => {}); }
-    }
-    if (!soundOn) { player.pause(); if (synth) synth.cancel(); }
-    soundBtn.setAttribute("aria-pressed", String(soundOn));
-    soundBtn.setAttribute("aria-label", soundOn ? "Sound on" : "Sound off");
-    speakerBtn.setAttribute("aria-pressed", String(soundOn));
-  }
-
-  /* playback state: user pause and off-screen pause */
-  let current = 0, userPaused = false, visible = false, resumers = [];
-  const CANCEL = Symbol("cancel");
-  const halted = () => userPaused || !visible;
-  function release() { if (!halted()) { const r = resumers; resumers = []; r.forEach((f) => f()); } }
-
-  function lineDuration(id) {
-    const t = AUDIO.timings && AUDIO.timings[id];
-    const words = LINES[id][1].split(" ").length;
-    const real = t ? t.duration : words * 0.28 + 0.3;
-    return (soundOn ? real : real / 1.45) * 1000;
-  }
+  /* reading pace: a beat per word, longer at commas and full stops */
+  const wordMs = (w) => 150 + (/[.?!]$/.test(w) ? 320 : /,$/.test(w) ? 150 : 0);
+  const lineMs = (id) => LINES[id][1].split(" ").reduce((a, w) => a + wordMs(w), 0);
   function stepMs(s) {
     switch (s[0]) {
       case "wait": return s[1];
       case "tick": return 760;
       case "ring": return s[2] === "miss" ? 3400 : s[2] === "ask" ? 4700 : 2540;
-      case "line": return lineDuration(s[1]) + (LINES[s[1]][0] === "ai" ? 600 : 450);
+      case "line": return lineMs(s[1]) + (LINES[s[1]][0] === "ai" ? 600 : 450) + (s[1] === "you-hello" ? 400 : 0);
       case "end": return 1700;
       case "lock": return 450 * s[2].length + 300;
       default: return 0;
     }
   }
+
+  /* pause: by the visitor, or automatically when the phone scrolls away */
+  let current = 0, userPaused = false, visible = false, resumers = [], pendingAccept = null, scene = "answer";
+  const CANCEL = Symbol("cancel");
+  const halted = () => userPaused || !visible;
+  function release() { if (!halted()) { const r = resumers; resumers = []; r.forEach((f) => f()); } }
 
   function show(name) {
     for (const [k, el] of Object.entries(layers)) {
@@ -782,9 +767,9 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
     statusTime.textContent = t;
     lockClock.textContent = t;
     const [h, m] = t.split(":").map(Number);
-    const day = Math.min(1, Math.max(0, (h * 60 + m - 475) / 95));
-    screen.style.setProperty("--day", day.toFixed(3));
-    spill.style.setProperty("--day", day.toFixed(3));
+    const day = Math.min(1, Math.max(0, (h * 60 + m - 475) / 95)).toFixed(3);
+    screen.style.setProperty("--day", day);
+    glow.style.setProperty("--day", day);
   }
   function setIsland(text) {
     if (text) islandText.textContent = `Next call ${text}`;
@@ -793,16 +778,14 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
   function icon(app) {
     if (app === "cal") return '<span class="icon ico-cal"><small>MON</small><span>7</span></span>';
     if (app === "phone") return '<span class="icon ico-phone"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></span>';
-    return '<span class="icon ico-app"><svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8" fill="#FF9F0A"/><rect x="0" y="20" width="32" height="12" fill="#000"/><rect x="6" y="20" width="20" height="2" rx="1" fill="#fff"/></svg></span>';
+    return '<span class="icon ico-app"><svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8" fill="#FFB547"/><rect x="0" y="20" width="32" height="12" fill="#0c0a1d"/><rect x="6" y="20" width="20" height="2" rx="1" fill="#fff"/></svg></span>';
   }
   function press(btn) { btn.classList.add("pressed"); setTimeout(() => btn.classList.remove("pressed"), 220); }
-  function setRing(p) { ring.style.strokeDashoffset = String(113.1 * (1 - Math.min(1, Math.max(0, p)))); }
+  function setRing(p) { ring.style.strokeDashoffset = String(RING_LEN * (1 - Math.min(1, Math.max(0, p)))); }
   function setPlayState(state) {
     playBtn.dataset.state = state;
     playBtn.setAttribute("aria-label", state === "playing" ? "Pause the demo" : state === "paused" ? "Play the demo" : "Replay the demo");
   }
-
-  let pendingAccept = null;
 
   class Run {
     constructor(steps) {
@@ -810,7 +793,7 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
       this.steps = steps;
       this.total = steps.reduce((a, s) => a + stepMs(s), 0) || 1;
       this.done = 0;
-      this.timerMs = 0;
+      this.callMs = 0;
     }
     get live() { return this.id === current; }
     check() { if (!this.live) throw CANCEL; }
@@ -826,7 +809,7 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
         if (halted()) continue;
         left -= step;
         this.done += step;
-        this.timerMs += step;
+        this.callMs += step;
         setRing(this.done / this.total);
       }
     }
@@ -843,7 +826,7 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
       while (notifs.children.length > 3) notifs.lastChild.remove();
     }
     tickTimer() {
-      const s = Math.floor(this.timerMs / 1000);
+      const s = Math.floor(this.callMs / 1000);
       timerEl.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     }
     async play() {
@@ -895,51 +878,24 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
       if (!layers.incall.classList.contains("on")) {
         captions.innerHTML = '<div class="spacer"></div>';
         layers.incall.classList.remove("ended", "speaking");
-        this.timerMs = 0;
+        this.callMs = 0;
         this.tickTimer();
         show("incall");
-        this.say(soundOn ? "You're on the call." : "Tap the speaker to hear the agent's real voice.");
+        this.say("On the call. The transcript shows what's said.");
         await this.wait(400);
       }
       const [who, text] = LINES[id];
       const words = text.split(" ");
-      const t = AUDIO.timings && AUDIO.timings[id];
-      const starts = t && t.words.length === words.length ? t.words.map((w) => w[1]) : words.map((_, i) => i * 0.28);
       const bubble = document.createElement("div");
       bubble.className = `bubble ${who}`;
       captions.append(bubble);
       if (who === "ai") layers.incall.classList.add("speaking");
-
-      let usedClip = false;
-      if (soundOn && AUDIO.ok) {
-        player.src = `assets/audio/${id}.mp3`;
-        try { await player.play(); usedClip = true; } catch (_) { usedClip = false; }
-      } else if (soundOn && synth && !reduce) {
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = 1.02;
-        u.pitch = who === "ai" ? 0.85 : 1.08;
-        synth.speak(u);
-      }
-      const speed = usedClip || soundOn ? 1 : 1.45;
-      const length = (t ? t.duration : words.length * 0.28 + 0.3);
-      const begin = this.done;
-      let shown = 0;
-      while (true) {
-        await this.wait(40);
-        const sec = usedClip ? player.currentTime : ((this.done - begin) / 1000) * speed;
-        const n = Math.max(1, starts.filter((s) => s <= sec + 0.04).length);
-        if (n !== shown) {
-          shown = n;
-          bubble.textContent = words.slice(0, n).join(" ");
-          captions.scrollTop = captions.scrollHeight;
-        }
+      for (let i = 0; i < words.length; i++) {
+        bubble.textContent = words.slice(0, i + 1).join(" ");
+        captions.scrollTop = captions.scrollHeight;
         this.tickTimer();
-        if (usedClip && player.ended) break;
-        if (sec >= length + 0.05) break;
-        if (this.done - begin > (length / speed) * 1000 + 3000) break;
+        await this.wait(wordMs(words[i]));
       }
-      bubble.textContent = text;
-      captions.scrollTop = captions.scrollHeight;
       layers.incall.classList.remove("speaking");
       await this.wait(who === "ai" ? 600 : 450);
       this.tickTimer();
@@ -949,7 +905,6 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
       timerEl.textContent = "Call Ended";
       layers.incall.classList.add("ended");
       layers.incall.classList.remove("speaking");
-      player.pause();
       await this.wait(1700);
     }
     async _lock(t, notes, line, keep) {
@@ -962,31 +917,26 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
     }
   }
 
-  let scene = "answer";
   async function start(name, steps) {
     scene = name;
     current++;
-    player.pause();
-    if (synth) synth.cancel();
     demo.classList.remove("ringing");
     layers.incall.classList.remove("speaking", "ended");
     pendingAccept = null;
     userPaused = false;
     setPlayState("playing");
     setRing(0);
-    segButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === name)));
-    moveThumb(seg);
+    tabButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === name)));
+    moveThumb(tabs);
     if (!steps) { notifs.innerHTML = ""; setIsland(null); }
     const run = new Run(steps || SCENES[name]);
     release();
     try { await run.play(); } catch (e) { if (e !== CANCEL) throw e; }
   }
 
-  /* controls */
-  segButtons.forEach((b) => b.addEventListener("click", () => start(b.dataset.s)));
+  tabButtons.forEach((b) => b.addEventListener("click", () => start(b.dataset.s)));
   acceptBtn.addEventListener("click", () => {
     press(acceptBtn);
-    setSound(true, true);
     if (pendingAccept) { pendingAccept(); return; }
     start("answer", SCENES.answer.slice(SCENES.answer.findIndex((s) => s[0] === "line")));
   });
@@ -994,41 +944,31 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
     press(declineBtn);
     start("decline", SCENES.decline.slice(SCENES.decline.findIndex((s) => s[0] === "lock")));
   });
-  endBtn.addEventListener("click", () => {
-    if (!layers.incall.classList.contains("on") || layers.incall.classList.contains("ended")) return;
-    start(scene, [["end"], ["lock", statusTime.textContent, [DONE("You hung up, so that's it for today.")], "Hanging up counts as awake. Done for the day."]]);
-  });
-  const toggleSound = () => setSound(!soundOn, true);
-  speakerBtn.addEventListener("click", toggleSound);
-  soundBtn.addEventListener("click", toggleSound);
-  const resumeAudio = () => { if (soundOn && player.src && !player.ended && player.currentTime > 0) player.play().catch(() => {}); if (synth) synth.resume(); };
   playBtn.addEventListener("click", () => {
     const state = playBtn.dataset.state;
     if (state === "ended") { start(scene); return; }
     userPaused = state === "playing";
     setPlayState(userPaused ? "paused" : "playing");
-    if (userPaused) { player.pause(); if (synth) synth.pause(); }
-    else { resumeAudio(); release(); }
+    if (!userPaused) release();
   });
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (!visible) { player.pause(); if (synth) synth.pause(); }
-      else if (!userPaused) { resumeAudio(); release(); }
+      if (visible && !userPaused) release();
     }, { threshold: 0.35 }).observe(phone);
   } else { visible = true; }
 
-  /* segmented controls' sliding thumb */
+  /* sliding thumbs on the tab groups */
   function moveThumb(group) {
     const thumb = group.querySelector(".thumb");
     const b = [...group.querySelectorAll("button")].find((x) => x.getAttribute("aria-pressed") === "true");
     if (!b || !thumb) return;
     thumb.style.width = `${b.offsetWidth}px`;
-    thumb.style.transform = `translateX(${b.offsetLeft - 2}px)`;
+    thumb.style.transform = `translateX(${b.offsetLeft - 4}px)`;
   }
-  const calSeg = $("calSeg");
-  const refreshThumbs = () => { moveThumb(seg); moveThumb(calSeg); };
+  const calTabs = $("calTabs");
+  const refreshThumbs = () => { moveThumb(tabs); moveThumb(calTabs); };
   addEventListener("resize", refreshThumbs);
   if (document.fonts) document.fonts.ready.then(refreshThumbs);
   requestAnimationFrame(refreshThumbs);
@@ -1039,8 +979,7 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
   /* =========================================================
      Calendar: before and after the call
      ========================================================= */
-  const cal = $("cal"), calButtons = [...calSeg.querySelectorAll("button")];
-  const grid = $("calGrid");
+  const cal = $("cal"), calButtons = [...calTabs.querySelectorAll("button")], grid = $("calGrid");
   ["9 AM", "10 AM", "11 AM", "Noon", "1 PM", "2 PM", "3 PM", "4 PM", "5 PM", "6 PM", "7 PM", "8 PM"].forEach((h, i) => {
     const d = document.createElement("div");
     d.className = "hour";
@@ -1055,7 +994,7 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
   function setCal(state) {
     cal.dataset.state = state;
     calButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === state)));
-    moveThumb(calSeg);
+    moveThumb(calTabs);
     $("calQuote").style.opacity = state === "after" ? "1" : "0.6";
   }
   calButtons.forEach((b) => b.addEventListener("click", () => { calTouched = true; setCal(b.dataset.c); }));
@@ -1067,15 +1006,17 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
   } else { setCal("after"); }
 
   /* =========================================================
-     The rules: words light up as you scroll
+     The rules: words light up as you scroll; the numbers glow
      ========================================================= */
   const sweep = document.querySelector("[data-sweep]");
   if (sweep && !reduce) {
+    const HOT = /^(once\.|hour\.|ten|minutes\.|three,|tomorrow\.)$/;
     const words = sweep.textContent.trim().split(/\s+/);
     sweep.textContent = "";
     words.forEach((w, i) => {
       const s = document.createElement("span");
       s.className = "w";
+      s.dataset.hot = HOT.test(w) ? "1" : "";
       s.textContent = w;
       sweep.append(s, i < words.length - 1 ? " " : "");
     });
@@ -1086,7 +1027,10 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
       const r = sweep.getBoundingClientRect(), vh = innerHeight;
       const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.3)));
       const n = Math.round(p * spans.length);
-      spans.forEach((s, i) => s.classList.toggle("lit", i < n));
+      spans.forEach((s, i) => {
+        s.classList.toggle("lit", i < n && !s.dataset.hot);
+        s.classList.toggle("hot", i < n && !!s.dataset.hot);
+      });
     };
     addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     update();
@@ -1095,23 +1039,10 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
   }
 
   /* =========================================================
-     Highlights gallery: cards that run while you look at them
+     Engineering notes: each one runs while it's on screen
      ========================================================= */
-  const cards = $("cards"), list = [...cards.children];
-  const prev = $("prevCard"), next = $("nextCard");
-  const cardStep = () => list[0].getBoundingClientRect().width + 20;
-  prev.addEventListener("click", () => cards.scrollBy({ left: -cardStep(), behavior: reduce ? "auto" : "smooth" }));
-  next.addEventListener("click", () => cards.scrollBy({ left: cardStep(), behavior: reduce ? "auto" : "smooth" }));
-  const edges = () => {
-    prev.disabled = cards.scrollLeft < 8;
-    next.disabled = cards.scrollLeft + cards.clientWidth > cards.scrollWidth - 8;
-  };
-  cards.addEventListener("scroll", edges, { passive: true });
-  addEventListener("resize", edges);
-  edges();
-
   const pipe = $("pipe");
-  const sizePipe = () => pipe.style.setProperty("--h", `${pipe.getBoundingClientRect().height - 24}px`);
+  const sizePipe = () => pipe.style.setProperty("--h", `${pipe.getBoundingClientRect().height - 20}px`);
   sizePipe();
   addEventListener("resize", sizePipe);
 
@@ -1137,6 +1068,7 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
       else if (++rest > 8) reset();
     }, 320);
   });
+  const notes = [...$("notes").children];
   if (reduce) {
     $("term").querySelectorAll(".ln").forEach((l) => l.classList.add("ok"));
     $("term").querySelector(".sum").classList.add("on");
@@ -1144,16 +1076,16 @@ footer { background: var(--mist); color: var(--gray); font-size: 12px; line-heig
     const timers = new Map();
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        const card = e.target;
-        card.classList.toggle("run", e.isIntersecting);
+        const note = e.target;
+        note.classList.toggle("run", e.isIntersecting);
         for (const [el, fn] of runners) {
-          if (!card.contains(el)) continue;
+          if (!note.contains(el)) continue;
           if (e.isIntersecting && !timers.has(el)) timers.set(el, fn(el));
           if (!e.isIntersecting && timers.has(el)) { clearInterval(timers.get(el)); timers.delete(el); }
         }
       });
-    }, { threshold: 0.55 });
-    list.forEach((c) => io.observe(c));
+    }, { threshold: 0.5 });
+    notes.forEach((n) => io.observe(n));
   }
 })();
 </script>

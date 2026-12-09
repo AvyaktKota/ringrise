@@ -9,7 +9,7 @@
 
 [Website](https://avyaktkota.github.io/ringrise/) · [Setup guide](docs/setup.md) · [Engineering notes](#engineering-notes) · [Architecture](#architecture)
 
-[![Ringrise: "Good morning. It's for you." next to a phone showing an incoming call from Claude at 8:00](docs/assets/screenshot.png)](https://avyaktkota.github.io/ringrise/)
+[![Ringrise: "Wake up to a call, not an alarm." next to a phone ringing with an incoming call from Claude](docs/assets/screenshot.jpg)](https://avyaktkota.github.io/ringrise/)
 
 I built Ringrise so that instead of an alarm, I get a phone call from Claude every morning. At my wake time my phone rings. It waits for me to say hello, reads me my classes and deadlines, asks what I want to do with my free time, and turns my answer into blocks on my calendar. I can also call the number back any time during the day.
 
